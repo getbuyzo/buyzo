@@ -69,7 +69,8 @@ input[type=range]{padding:0;height:38px;accent-color:#20cf82;cursor:grab}
 #employeeAdminChat{margin:20px 0;background:#151f30;border:1px solid #35445c;border-radius:15px;overflow:hidden}
 .chat-head{padding:15px;background:#1b2a40;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .chat-head strong{font-size:15px}
-.chat-unread{font-size:11px;color:#f5c400}
+.chat-unread{font-size:11px;color:#fff;background:#c62828;border-radius:20px;padding:5px 9px;font-weight:800}
+.chat-unread:empty{display:none}
 .chat-messages{height:260px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
 .chat-empty{color:#9ca9bd;text-align:center;font-size:13px;padding:35px 8px}
 .chat-msg{max-width:88%;padding:10px 12px;border-radius:11px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -126,7 +127,6 @@ input[type=range]{padding:0;height:38px;accent-color:#20cf82;cursor:grab}
 
 <div class="alert-indicator" id="alertIndicator">🔔 NEW TASK ALERT</div>
 
-<!-- ADMIN MESSAGES INBOX -->
 <section id="employeeAdminChat">
 <div class="chat-head">
 <strong>💬 ADMIN MESSAGES</strong>
@@ -187,6 +187,7 @@ let chatLoading=false;
 let chatSending=false;
 let chatFirstLoad=true;
 let lastChatMessageId="";
+let chatNotificationActive=false;
 
 function showMessage(element,message,type="info"){
 element.textContent=message;
@@ -619,6 +620,12 @@ if(!date||Number.isNaN(date.getTime()))return "";
 return date.toLocaleString([],{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
 }
 
+function clearChatNotification(){
+chatNotificationActive=false;
+$("employeeChatUnread").textContent="";
+document.title="BUYZO Customer Care";
+}
+
 async function loadChatMessages(showError=false){
 if(!auth.currentUser||chatLoading)return;
 chatLoading=true;
@@ -628,10 +635,12 @@ const messages=Array.isArray(data.messages)?data.messages:[];
 const newest=messages.length?messages[messages.length-1]:null;
 
 if(!chatFirstLoad&&newest&&newest.id!==lastChatMessageId&&newest.senderRole==="admin"){
-$("employeeChatUnread").textContent="NEW MESSAGE";
-}else if(newest&&newest.senderRole==="employee"){
-$("employeeChatUnread").textContent="";
+chatNotificationActive=true;
+$("employeeChatUnread").textContent="🔔 NEW MESSAGE";
+document.title="(1) New Message · BUYZO Customer Care";
+if(soundEnabled&&audioContext)playAlertPattern();
 }
+
 if(newest)lastChatMessageId=newest.id;
 chatFirstLoad=false;
 
@@ -665,7 +674,7 @@ method:"POST",
 body:JSON.stringify({text:message})
 });
 $("employeeChatInput").value="";
-$("employeeChatUnread").textContent="";
+clearChatNotification();
 await loadChatMessages(true);
 }catch(error){
 $("employeeChatStatus").textContent="Message failed: "+error.message;
@@ -688,6 +697,10 @@ function stopChatPolling(){
 if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null;}
 chatLoading=false;
 }
+
+$("employeeAdminChat").addEventListener("click",()=>{
+if(chatNotificationActive)clearChatNotification();
+});
 
 $("employeeChatForm").addEventListener("submit",sendChatMessage);
 

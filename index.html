@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUYZO – Shop Smart. Save More.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#fff;color:#282c3f}
+header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;box-shadow:0 2px 10px #ddd;position:sticky;top:0;background:white;z-index:5}
+.logo{font-size:30px;font-weight:900;color:#222}
+.logo span{color:#f5bd16}
+nav{display:flex;gap:22px}
+nav a{color:#333;text-decoration:none;font-weight:bold}
+.actions{display:flex;gap:15px;font-size:14px}
+.hero{margin:25px auto;width:90%;min-height:260px;background:linear-gradient(110deg,#fff0f5,#f4f4ff);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:35px 7%}
+.hero h1{font-size:42px;margin-bottom:12px}
+.hero p{color:#666;margin-bottom:20px}
+.btn{background:#ff3f6c;color:white;border:0;padding:13px 24px;border-radius:4px;font-weight:bold;cursor:pointer}
+.section{padding:25px 5%}
+.section h2{margin-bottom:22px}
+.categories,.products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.category{background:#f7f7f7;padding:28px 10px;text-align:center;border-radius:7px;font-weight:bold}
+.product{border:1px solid #eee;border-radius:6px;overflow:hidden}
+.product img{width:100%;height:190px;object-fit:cover;background:#f5f5f5}
+.product div{padding:12px}
+.product h3{font-size:15px;margin-bottom:8px}
+.price{font-weight:bold}
+footer{background:#282c3f;color:white;text-align:center;padding:30px;margin-top:40px}
+.notice{text-align:center;background:#fff5d9;color:#765900;padding:10px;font-size:13px}
+@media(max-width:650px){
+nav{display:none}.hero h1{font-size:30px}.categories,.products{grid-template-columns:repeat(2,1fr)}
+.hero{padding:25px}.actions{gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="notice">DEMO WEBSITE — Sample products only. No real orders or payments.</div>
+<header>
+<div class="logo">BUY<span>ZO</span></div>
+<nav>
+<a href="#">Men</a><a href="#">Women</a><a href="#">Electronics</a><a href="#">Home</a>
+</nav>
+<div class="actions">
+<span>Search</span><span>♡</span><span>Bag 🛍️</span>
+</div>
+</header>
+
+<section class="hero">
+<div>
+<h1>Big Style. Smart Prices.</h1>
+<p>Discover products you love at prices you'll love more.</p>
+<button class="btn" onclick="document.getElementById('products').scrollIntoView()">SHOP NOW</button>
+</div>
+<div style="font-size:85px">🛍️</div>
+</section>
+
+<section class="section">
+<h2>SHOP BY CATEGORY</h2>
+<div class="categories">
+<div class="category">👕<p>Fashion</p></div>
+<div class="category">📱<p>Electronics</p></div>
+<div class="category">🏠<p>Home</p></div>
+<div class="category">💄<p>Beauty</p></div>
+</div>
+</section>
+
+<section class="section" id="products">
+<h2>POPULAR PICKS</h2>
+<div class="products">
+<div class="product"><img src="https://placehold.co/400x300/f3e9e9/333?text=Fashion" alt="Fashion"><div><h3>Fashion Collection</h3><p class="price">₹499</p></div></div>
+<div class="product"><img src="https://placehold.co/400x300/e9eff9/333?text=Electronics" alt="Electronics"><div><h3>Electronics</h3><p class="price">₹999</p></div></div>
+<div class="product"><img src="https://placehold.co/400x300/f4eee5/333?text=Home" alt="Home"><div><h3>Home Essentials</h3><p class="price">₹299</p></div></div>
+<div class="product"><img src="https://placehold.co/400x300/f8eaf0/333?text=Beauty" alt="Beauty"><div><h3>Beauty Products</h3><p class="price">₹199</p></div></div>
+</div>
+</section>
+
+<footer>
+<h2>BUYZO</h2>
+<p>Shop Smart. Save More.</p>
+<p style="margin-top:12px">Public Demo Store · © 2026 BUYZO</p>
+</footer>
+</body>
+</html>

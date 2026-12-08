@@ -5,6 +5,7 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
+const registerCustomerCareTaskRoutes = require("./customer-care-tasks");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -210,6 +211,18 @@ async function requireCustomerCareStaff(req, res, next) {
   }
 }
 
+/* ---------------- CUSTOMER CARE TASK ROUTES ---------------- */
+
+registerCustomerCareTaskRoutes({
+  app,
+  db,
+  admin,
+  authenticate,
+  requireAdmin,
+  requireCustomerCareStaff,
+  getStaffOnlineStatus
+});
+
 /* ---------------- ADMIN VERIFICATION ---------------- */
 
 app.get(
@@ -226,10 +239,6 @@ app.get(
 );
 
 /* ---------------- CUSTOMER CARE EMPLOYEE MANAGEMENT ---------------- */
-
-// Admin creates a staff account.
-// Password is used only by Firebase Authentication.
-// It is never saved in Firestore.
 
 app.post(
   "/api/admin/customer-care/staff",
@@ -333,8 +342,6 @@ app.post(
   }
 );
 
-// Admin views all Customer Care employees.
-
 app.get(
   "/api/admin/customer-care/staff",
   authenticate,
@@ -371,8 +378,6 @@ app.get(
     }
   }
 );
-
-// Admin enables or disables an employee.
 
 app.patch(
   "/api/admin/customer-care/staff/:uid/status",
@@ -438,9 +443,6 @@ app.patch(
   }
 );
 
-// Staff login verification.
-// A normal customer account cannot access this endpoint.
-
 app.get(
   "/api/customer-care/me",
   authenticate,
@@ -463,8 +465,6 @@ app.get(
 );
 
 /* ---------------- CUSTOMER CARE PRESENCE ---------------- */
-
-// Employee changes their own availability.
 
 app.patch(
   "/api/customer-care/presence",
@@ -509,9 +509,6 @@ app.patch(
   }
 );
 
-// Employee heartbeat.
-// Employee panel should call this every 30 seconds while Online.
-
 app.post(
   "/api/customer-care/heartbeat",
   authenticate,
@@ -540,8 +537,6 @@ app.post(
     }
   }
 );
-
-// Admin checks current employee availability.
 
 app.get(
   "/api/admin/customer-care/presence",
@@ -580,10 +575,6 @@ app.get(
 );
 
 /* ---------------- CUSTOMER CARE REVIEWS ---------------- */
-
-// Customer submits one review for a completed call.
-// Call documents must be created by the future call system.
-// Required call fields: customerUid, employeeUid, employeeName, status.
 
 app.post(
   "/api/customer-care/reviews",
@@ -684,8 +675,6 @@ app.post(
   }
 );
 
-// Admin views customer reviews.
-
 app.get(
   "/api/admin/customer-care/reviews",
   authenticate,
@@ -717,8 +706,6 @@ app.get(
 );
 
 /* ---------------- CASHFREE PAYMENT ---------------- */
-
-// Create a payment order using server-side product prices.
 
 app.post("/api/payments/create-order", authenticate, async (req, res) => {
   try {
@@ -898,7 +885,7 @@ app.post("/api/payments/create-order", authenticate, async (req, res) => {
   }
 });
 
-// Verify Cashfree payment directly with Cashfree.
+/* ---------------- CASHFREE VERIFICATION ---------------- */
 
 async function verifyCashfreeOrder(orderId) {
   const payments = await cashfreeRequest(
@@ -1011,8 +998,6 @@ app.get(
     }
   }
 );
-
-// Verify Cashfree webhook signature.
 
 app.post("/api/payments/webhook", async (req, res) => {
   try {
@@ -1201,6 +1186,7 @@ app.get(
         customerCareEmployeeManagement: "ready",
         customerCarePresence: "ready",
         customerCareReviews: "ready",
+        customerCareTaskAssignment: "ready",
         automationFramework: "ready",
         supplierIntegrations: "awaiting_authorized_api",
         paymentIntegration: cashfreeConfigured()

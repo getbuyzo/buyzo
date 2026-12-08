@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BUYZO Private Chat - Admin</title>
 <style>
-:root{--dark:#24283b;--pink:#ff3f6c;--green:#16834a;--bg:#f4f5f9;--line:#e8e9ef}
+:root{--dark:#24283b;--pink:#ff3f6c;--bg:#f4f5f9;--line:#e8e9ef}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--dark)}
 header{background:var(--dark);color:white;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -88,7 +88,6 @@ button{cursor:pointer}
 
 <main id="app">
   <div class="chat-layout">
-
     <section class="panel">
       <div class="panel-head">
         <h2>Employees</h2>
@@ -110,17 +109,14 @@ button{cursor:pointer}
           <div id="chatName">Employee</div>
           <div class="note">Private conversation · Phone numbers are not shared</div>
         </div>
-
         <div id="messages"></div>
         <div id="status"></div>
-
         <form id="sendForm">
           <textarea id="messageInput" maxlength="2000" placeholder="Write a message..." required></textarea>
           <button class="btn" id="sendBtn">Send</button>
         </form>
       </div>
     </section>
-
   </div>
 </main>
 
@@ -153,31 +149,17 @@ function escapeHTML(value){
 
 function timestampToDate(value){
   if(!value) return null;
-
-  if(typeof value.toDate === "function"){
-    return value.toDate();
-  }
-
-  if(value._seconds){
-    return new Date(value._seconds * 1000);
-  }
-
-  if(value.seconds){
-    return new Date(value.seconds * 1000);
-  }
-
+  if(typeof value.toDate === "function") return value.toDate();
+  if(value._seconds) return new Date(value._seconds * 1000);
+  if(value.seconds) return new Date(value.seconds * 1000);
   return null;
 }
 
 function formatTime(value){
   const date = timestampToDate(value);
   if(!date || Number.isNaN(date.getTime())) return "";
-
   return date.toLocaleString([],{
-    day:"2-digit",
-    month:"short",
-    hour:"2-digit",
-    minute:"2-digit"
+    day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"
   });
 }
 
@@ -212,14 +194,9 @@ function playAlert(){
     if(!AudioCtx) return;
 
     if(!audioContext) audioContext = new AudioCtx();
+    if(audioContext.state === "suspended") audioContext.resume();
 
-    if(audioContext.state === "suspended"){
-      audioContext.resume();
-    }
-
-    const frequencies = [1180,920,1180];
-
-    frequencies.forEach((frequency,index)=>{
+    [1180,920,1180].forEach((frequency,index)=>{
       const start = audioContext.currentTime + index * 0.22;
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
@@ -233,7 +210,6 @@ function playAlert(){
 
       oscillator.connect(gain);
       gain.connect(audioContext.destination);
-
       oscillator.start(start);
       oscillator.stop(start + 0.18);
     });
@@ -306,10 +282,7 @@ onAuthStateChanged(auth,async user=>{
 
     refreshTimer = setInterval(async()=>{
       await loadEmployees();
-
-      if(selectedUid){
-        await loadMessages(false);
-      }
+      if(selectedUid) await loadMessages(false);
     },5000);
 
   }catch(error){
@@ -329,7 +302,8 @@ function stopRefresh(){
 
 async function loadEmployees(){
   try{
-    const data = await apiRequest("/api/admin/customer-care/chat");
+    // Use the same employee-list API as the existing Admin Panel.
+    const data = await apiRequest("/api/admin/customer-care/staff");
 
     employees = Array.isArray(data.employees) ? data.employees : [];
     $("employeeCount").textContent = employees.length;
@@ -342,19 +316,20 @@ async function loadEmployees(){
 
     $("employeeList").innerHTML = employees.map(employee=>{
       const active = employee.active === true;
-      const unread = Number(employee.unreadCount || 0);
 
       return `
         <div class="employee ${selectedUid===employee.uid?"active":""}"
              data-employee="${escapeHTML(employee.uid)}">
           <div class="employee-name">
             ${escapeHTML(employee.name || "Employee")}
-            ${unread>0?`<span class="unread">${unread}</span>`:""}
           </div>
           <div class="employee-preview">
-            ${escapeHTML(employee.lastMessage || (active?"No messages yet":"Account disabled"))}
+            ${escapeHTML(employee.email || "")}
           </div>
-          <div class="note">${active?"Active account":"Disabled account"}</div>
+          <div class="note">
+            ${active?"Active account":"Disabled account"}
+            · ${employee.availability==="online"?"Online":"Offline"}
+          </div>
         </div>
       `;
     }).join("");
@@ -409,16 +384,13 @@ async function loadMessages(showErrors){
       playAlert();
     }
 
-    if(newestIncoming){
-      lastIncomingId = newestIncoming.id;
-    }
-
+    if(newestIncoming) lastIncomingId = newestIncoming.id;
     firstMessageLoad = false;
 
     $("messages").innerHTML = messages.map(message=>{
       const mine = message.senderRole === "admin";
       const read = Array.isArray(message.readBy) &&
-        message.readBy.includes(selectedUid);
+        message.readBy.includes(auth.currentUser.uid);
 
       return `
         <div class="msg ${mine?"admin":"employee"}">
@@ -436,12 +408,8 @@ async function loadMessages(showErrors){
       ? messages.length + " messages · Auto refresh every 5 seconds"
       : "No messages yet. Send the first message.";
 
-    await loadEmployees();
-
   }catch(error){
-    if(showErrors){
-      $("status").textContent = error.message;
-    }
+    if(showErrors) $("status").textContent = error.message;
   }
 }
 
@@ -481,7 +449,6 @@ $("refreshBtn").addEventListener("click",async()=>{
   await loadEmployees();
   if(selectedUid) await loadMessages(true);
 });
-
 </script>
 </body>
 </html>

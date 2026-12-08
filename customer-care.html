@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>BUYZO Customer Care</title>
+
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:Arial,sans-serif;
+      background:#0b1220;
+      color:#fff;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+    .container{width:100%;max-width:440px}
+    .brand{text-align:center;margin-bottom:25px}
+    .logo{
+      width:65px;height:65px;border-radius:20px;
+      background:#f5c400;color:#111;
+      display:flex;align-items:center;justify-content:center;
+      font-size:28px;font-weight:900;margin:auto auto 12px;
+    }
+    h1{font-size:27px;margin:0}
+    .subtitle{color:#9ca9bd;font-size:13px;margin-top:8px}
+    .card{
+      background:#151f30;border:1px solid #29364b;
+      border-radius:18px;padding:25px;
+    }
+    h2{font-size:20px;margin:0 0 20px}
+    label{display:block;font-size:13px;color:#b8c3d4;margin:15px 0 7px}
+    input{
+      width:100%;padding:14px;border-radius:10px;
+      border:1px solid #35445c;background:#0c1524;
+      color:white;font-size:15px;outline:none;
+    }
+    button{
+      width:100%;padding:14px;border:0;border-radius:10px;
+      font-size:15px;font-weight:bold;cursor:pointer;
+      margin-top:15px;
+    }
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .primary{background:#f5c400;color:#111}
+    .secondary{background:#26364d;color:white}
+    .danger{background:#e5484d;color:white}
+    .hidden{display:none!important}
+    .profile{
+      background:#0c1524;border:1px solid #29364b;
+      padding:17px;border-radius:12px;margin-bottom:18px;
+    }
+    .profile-name{font-size:19px;font-weight:bold}
+    .profile-email{font-size:13px;color:#9ca9bd;margin-top:6px;word-break:break-all}
+    .status{
+      display:flex;align-items:center;gap:9px;
+      font-size:14px;margin-top:17px;
+    }
+    .dot{width:10px;height:10px;border-radius:50%;background:#788397}
+    .dot.online{background:#20cf82;box-shadow:0 0 10px #20cf82}
+    .message{
+      margin-top:15px;padding:12px;border-radius:9px;
+      font-size:13px;line-height:1.5;display:none;
+    }
+    .error{background:#482329;color:#ffb8bd;display:block}
+    .success{background:#153d31;color:#9cf0c5;display:block}
+    .info{background:#1d3048;color:#b9d9ff;display:block}
+    .small{text-align:center;color:#8190a6;font-size:12px;margin-top:20px}
+    .sound-state{font-size:12px;color:#9ca9bd;text-align:center;margin-top:8px}
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="brand">
+    <div class="logo">B</div>
+    <h1>BUYZO</h1>
+    <div class="subtitle">CUSTOMER CARE EMPLOYEE PANEL</div>
+  </div>
+
+  <div class="card">
+
+    <div id="loginSection">
+      <h2>Employee Login</h2>
+
+      <form id="loginForm">
+        <label>Email Address</label>
+        <input id="email" type="email" placeholder="Enter your employee email" required autocomplete="username">
+
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Enter password" required autocomplete="current-password">
+
+        <button class="primary" id="loginButton" type="submit">Login</button>
+      </form>
+
+      <div id="loginMessage" class="message"></div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+      <h2>Employee Dashboard</h2>
+
+      <div class="profile">
+        <div class="profile-name" id="employeeName">Employee</div>
+        <div class="profile-email" id="employeeEmail"></div>
+
+        <div class="status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Offline</span>
+        </div>
+      </div>
+
+      <div id="dashboardMessage" class="message"></div>
+
+      <button class="primary" id="onlineButton">Go Online</button>
+      <button class="secondary" id="offlineButton">Go Offline</button>
+
+      <button class="secondary" id="soundButton">Enable Sound</button>
+      <div class="sound-state" id="soundState">Sound is disabled</div>
+
+      <button class="danger" id="logoutButton">Logout</button>
+
+      <div class="small">
+        Keep this page open while you are Online.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="small">BUYZO • Shop Smart. Save More.</div>
+</div>
+
+<script type="module">
+  import { auth } from "./firebase.js";
+  import {
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+  import { BACKEND_URL } from "./firebase.js";
+
+  const $ = id => document.getElementById(id);
+
+  let currentStaff = null;
+  let heartbeatTimer = null;
+  let isOnline = false;
+  let soundEnabled = false;
+  let audioContext = null;
+  let busy = false;
+
+  function showMessage(element, message, type = "info") {
+    element.textContent = message;
+    element.className = "message " + type;
+  }
+
+  function clearMessage(element) {
+    element.textContent = "";
+    element.className = "message";
+  }
+
+  async function apiRequest(path, options = {}) {
+    const user = auth.currentUser;
+
+    if (!user) {
+      throw new Error("Please login first.");
+    }
+
+    const token = await user.getIdToken();
+
+    const response = await fetch(BACKEND_URL + path, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token,
+        ...(options.headers || {})
+      }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+  }
+
+  function updatePresenceUI(online) {
+    isOnline = online;
+
+    $("statusDot").classList.toggle("online", online);
+    $("statusText").textContent = online ? "Online" : "Offline";
+
+    $("onlineButton").disabled = online;
+    $("offlineButton").disabled = !online;
+  }
+
+  async function verifyStaff() {
+    const result = await apiRequest("/api/customer-care/me");
+
+    if (!result || !result.staff || result.staff.active !== true) {
+      throw new Error("You are not an active BUYZO Customer Care employee.");
+    }
+
+    currentStaff = result.staff;
+
+    $("employeeName").textContent =
+      currentStaff.name || "Customer Care Employee";
+
+    $("employeeEmail").textContent =
+      currentStaff.email || auth.currentUser.email || "";
+
+    updatePresenceUI(currentStaff.availability === "online");
+
+    if (currentStaff.availability === "online") {
+      startHeartbeat();
+    }
+
+    $("loginSection").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+
+    return true;
+  }
+
+  async function setAvailability(availability) {
+    if (busy) return;
+
+    busy = true;
+    $("onlineButton").disabled = true;
+    $("offlineButton").disabled = true;
+
+    try {
+      await apiRequest("/api/customer-care/presence", {
+        method: "PATCH",
+        body: JSON.stringify({ availability })
+      });
+
+      const online = availability === "online";
+      updatePresenceUI(online);
+
+      if (online) {
+        startHeartbeat();
+        showMessage(
+          $("dashboardMessage"),
+          "You are now Online. You can receive assigned tasks when task assignment is activated.",
+          "success"
+        );
+      } else {
+        stopHeartbeat();
+        showMessage(
+          $("dashboardMessage"),
+          "You are now Offline.",
+          "info"
+        );
+      }
+
+    } catch (error) {
+      showMessage($("dashboardMessage"), error.message, "error");
+    } finally {
+      busy = false;
+      $("onlineButton").disabled = isOnline;
+      $("offlineButton").disabled = !isOnline;
+    }
+  }
+
+  function startHeartbeat() {
+    stopHeartbeat();
+
+    heartbeatTimer = setInterval(async () => {
+      if (!auth.currentUser || !isOnline) {
+        stopHeartbeat();
+        return;
+      }
+
+      try {
+        await apiRequest("/api/customer-care/heartbeat", {
+          method: "POST",
+          body: JSON.stringify({})
+        });
+      } catch (error) {
+        console.error("Heartbeat failed:", error);
+      }
+    }, 30000);
+  }
+
+  function stopHeartbeat() {
+    if (heartbeatTimer) {
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+    }
+  }
+
+  async function goOfflineBestEffort() {
+    if (!auth.currentUser || !isOnline) return;
+
+    try {
+      await apiRequest("/api/customer-care/presence", {
+        method: "PATCH",
+        body: JSON.stringify({ availability: "offline" })
+      });
+    } catch (error) {
+      console.error("Could not update Offline status:", error);
+    }
+
+    updatePresenceUI(false);
+    stopHeartbeat();
+  }
+
+  async function enableSound() {
+    try {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContextClass) {
+        throw new Error("This browser does not support audio.");
+      }
+
+      if (!audioContext) {
+        audioContext = new AudioContextClass();
+      }
+
+      if (audioContext.state === "suspended") {
+        await audioContext.resume();
+      }
+
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.type = "square";
+      oscillator.frequency.value = 880;
+      gain.gain.value = 0.08;
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.16);
+
+      soundEnabled = true;
+      $("soundButton").textContent = "Sound On";
+      $("soundState").textContent = "Sound is enabled";
+      $("soundState").style.color = "#20cf82";
+
+    } catch (error) {
+      $("soundState").textContent = error.message;
+    }
+  }
+
+  function stopSound() {
+    soundEnabled = false;
+    $("soundButton").textContent = "Enable Sound";
+    $("soundState").textContent = "Sound is disabled";
+    $("soundState").style.color = "#9ca9bd";
+  }
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (busy) return;
+    busy = true;
+
+    $("loginButton").disabled = true;
+    clearMessage($("loginMessage"));
+
+    try {
+      const email = $("email").value.trim();
+      const password = $("password").value;
+
+      await signInWithEmailAndPassword(auth, email, password);
+      await verifyStaff();
+
+    } catch (error) {
+      await signOut(auth).catch(() => {});
+      currentStaff = null;
+
+      showMessage(
+        $("loginMessage"),
+        error.message || "Login failed.",
+        "error"
+      );
+
+      $("loginSection").classList.remove("hidden");
+      $("dashboard").classList.add("hidden");
+
+    } finally {
+      busy = false;
+      $("loginButton").disabled = false;
+    }
+  });
+
+  $("onlineButton").addEventListener("click", () => {
+    setAvailability("online");
+  });
+
+  $("offlineButton").addEventListener("click", () => {
+    setAvailability("offline");
+  });
+
+  $("soundButton").addEventListener("click", async () => {
+    if (soundEnabled) {
+      stopSound();
+    } else {
+      await enableSound();
+    }
+  });
+
+  $("logoutButton").addEventListener("click", async () => {
+    await goOfflineBestEffort();
+    stopHeartbeat();
+    stopSound();
+    currentStaff = null;
+    await signOut(auth);
+
+    $("dashboard").classList.add("hidden");
+    $("loginSection").classList.remove("hidden");
+    $("password").value = "";
+    clearMessage($("loginMessage"));
+    clearMessage($("dashboardMessage"));
+  });
+
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "visible" &&
+        auth.currentUser && isOnline) {
+      try {
+        await apiRequest("/api/customer-care/heartbeat", {
+          method: "POST",
+          body: JSON.stringify({})
+        });
+      } catch (error) {
+        console.error("Heartbeat refresh failed:", error);
+      }
+    }
+  });
+
+  onAuthStateChanged(auth, async user => {
+    if (!user) {
+      stopHeartbeat();
+      currentStaff = null;
+      updatePresenceUI(false);
+      $("dashboard").classList.add("hidden");
+      $("loginSection").classList.remove("hidden");
+      return;
+    }
+
+    try {
+      await verifyStaff();
+    } catch (error) {
+      await signOut(auth).catch(() => {});
+      showMessage($("loginMessage"), error.message, "error");
+      $("dashboard").classList.add("hidden");
+      $("loginSection").classList.remove("hidden");
+    }
+  });
+
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>BUYZO - Customer Review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b1220;color:white;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:440px;background:#151f30;border:1px solid #29364b;border-radius:20px;padding:28px;text-align:center}
+.logo{width:58px;height:58px;border-radius:17px;background:#f5c400;color:#111;display:grid;place-items:center;font-size:27px;font-weight:900;margin:0 auto 18px}
+h1{font-size:25px;margin:0}
+.sub{color:#9ca9bd;font-size:14px;line-height:1.6;margin:12px 0 25px}
+.stars{display:flex;justify-content:center;gap:9px;margin:25px 0}
+.star{border:0;background:transparent;color:#536176;font-size:43px;padding:0;cursor:pointer}
+.star.active{color:#ffc928}
+textarea{width:100%;min-height:110px;resize:vertical;padding:14px;border-radius:11px;border:1px solid #35445c;background:#0c1524;color:white;font-size:14px;outline:none}
+button.action{width:100%;padding:14px;border:0;border-radius:10px;margin-top:13px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#f5c400;color:#111}
+.secondary{background:#26364d;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.message{display:none;padding:12px;border-radius:9px;margin-top:16px;font-size:13px;line-height:1.5}
+.error{display:block;background:#482329;color:#ffb8bd}
+.success{display:block;background:#153d31;color:#9cf0c5}
+.hidden{display:none!important}
+.footer{color:#8190a6;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">B</div>
+  <h1>How was your experience?</h1>
+  <p class="sub">Your feedback helps BUYZO improve its Customer Care service.</p>
+
+  <div id="reviewForm">
+    <div id="ratingLabel">Tap a star to rate your experience</div>
+    <div class="stars" id="stars">
+      <button class="star" data-rating="1" aria-label="1 star">★</button>
+      <button class="star" data-rating="2" aria-label="2 stars">★</button>
+      <button class="star" data-rating="3" aria-label="3 stars">★</button>
+      <button class="star" data-rating="4" aria-label="4 stars">★</button>
+      <button class="star" data-rating="5" aria-label="5 stars">★</button>
+    </div>
+
+    <textarea id="note" maxlength="1000" placeholder="Write an optional note..."></textarea>
+
+    <button class="action primary" id="submitBtn" disabled>Submit Review</button>
+    <button class="action secondary" id="skipBtn">Skip</button>
+  </div>
+
+  <div id="message" class="message"></div>
+  <div class="footer">BUYZO • Shop Smart. Save More.</div>
+</div>
+
+<script type="module">
+import {auth} from "./firebase.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {BACKEND_URL} from "./firebase.js";
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const callId = (params.get("callId") || "").trim();
+
+let selectedRating = 0;
+let currentUser = null;
+let submitted = false;
+
+function showMessage(text,type){
+  $("message").textContent = text;
+  $("message").className = "message " + type;
+}
+
+function setRating(rating){
+  selectedRating = rating;
+
+  document.querySelectorAll(".star").forEach(button=>{
+    const value = Number(button.dataset.rating);
+    button.classList.toggle("active",value <= rating);
+  });
+
+  $("ratingLabel").textContent =
+    ["","Poor","Fair","Good","Very Good","Excellent"][rating];
+
+  $("submitBtn").disabled = false;
+}
+
+document.querySelectorAll(".star").forEach(button=>{
+  button.addEventListener("click",()=>{
+    setRating(Number(button.dataset.rating));
+  });
+});
+
+async function submitReview(){
+  if(submitted) return;
+
+  if(!callId){
+    showMessage("Invalid review link. Call ID is missing.","error");
+    return;
+  }
+
+  if(!currentUser){
+    showMessage("Please login to submit your review.","error");
+    return;
+  }
+
+  if(selectedRating < 1 || selectedRating > 5){
+    showMessage("Please select a star rating.","error");
+    return;
+  }
+
+  $("submitBtn").disabled = true;
+  $("submitBtn").textContent = "Submitting...";
+
+  try{
+    const token = await currentUser.getIdToken();
+
+    const response = await fetch(BACKEND_URL + "/api/customer-care/reviews",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + token
+      },
+      body:JSON.stringify({
+        callId,
+        rating:selectedRating,
+        note:$("note").value.trim()
+      })
+    });
+
+    const data = await response.json().catch(()=>({}));
+
+    if(!response.ok){
+      throw new Error(data.message || "Review submission failed.");
+    }
+
+    submitted = true;
+    $("reviewForm").classList.add("hidden");
+    showMessage("Thank you! Your review has been submitted successfully.","success");
+
+  }catch(error){
+    showMessage(error.message,"error");
+    $("submitBtn").disabled = false;
+    $("submitBtn").textContent = "Submit Review";
+  }
+}
+
+$("submitBtn").addEventListener("click",submitReview);
+
+$("skipBtn").addEventListener("click",()=>{
+  $("reviewForm").classList.add("hidden");
+  showMessage("You skipped the review. Thank you!","success");
+});
+
+onAuthStateChanged(auth,user=>{
+  currentUser = user;
+
+  if(!callId){
+    $("reviewForm").classList.add("hidden");
+    showMessage("Invalid review link. Call ID is missing.","error");
+    return;
+  }
+
+  if(!user){
+    $("reviewForm").classList.add("hidden");
+    showMessage("Please login to BUYZO to submit your review.","error");
+  }
+});
+</script>
+</body>
+</html>

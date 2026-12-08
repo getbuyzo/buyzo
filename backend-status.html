@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUYZO Backend Status</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f6f7fb;color:#24283b;font-family:Arial,sans-serif}
+main{max-width:650px;margin:35px auto}
+.card{background:white;border:1px solid #e9eaf0;border-radius:12px;padding:22px;margin:15px 0}
+h1{font-size:25px}
+h2{font-size:17px}
+button{padding:11px 16px;border:0;border-radius:6px;background:#ff3f6c;color:white;font-weight:bold}
+.status{padding:12px;margin:9px 0;background:#f6f7fb;border-radius:6px;font-size:14px}
+small{color:#777}
+</style>
+</head>
+<body>
+<main>
+<h1>BUYZO Backend Status</h1>
+<p><small>Secure Admin Diagnostics</small></p>
+
+<div class="card">
+<h2>Account</h2>
+<div id="account" class="status">Checking login...</div>
+<button id="login" style="display:none">Login with Google</button>
+<button id="refresh" style="display:none">Refresh Status</button>
+</div>
+
+<div class="card">
+<h2>Backend Connection</h2>
+<div id="backend" class="status">Waiting...</div>
+<div id="verification" class="status">Waiting...</div>
+</div>
+
+<div class="card">
+<h2>Automation Readiness</h2>
+<div id="automation" class="status">Waiting...</div>
+</div>
+
+<p><small>Order Management remains manual. Supplier APIs and payments need separate authorized setup.</small></p>
+</main>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {
+ GoogleAuthProvider,
+ signInWithPopup,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {doc,getDoc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {verifyBackend,getBackendStatus} from "./backend.js";
+
+const $ = id => document.getElementById(id);
+
+function show(id,message,color="#24283b"){
+ $(id).textContent=message;
+ $(id).style.color=color;
+}
+
+async function checkStatus(user){
+ show("account","Checking admin permissions...");
+
+ try{
+  const snap=await getDoc(doc(db,"admins",user.uid));
+
+  if(!snap.exists() || snap.data().role!=="admin"){
+   show("account","Access denied: Not an authorized admin.","#d33");
+   return;
+  }
+
+  show("account","Admin verified: "+user.email,"#16834a");
+  $("refresh").style.display="inline-block";
+
+  await refreshStatus();
+ }catch(error){
+  show("account","Admin verification failed: "+error.message,"#d33");
+ }
+}
+
+async function refreshStatus(){
+ show("backend","Connecting...");
+ show("verification","Verifying admin access...");
+ show("automation","Loading...");
+
+ try{
+  const result=await verifyBackend();
+  show("verification",result.success
+   ?"Backend admin verification successful."
+   :"Backend verification failed.",result.success?"#16834a":"#d33");
+ }catch(error){
+  show("verification",error.message,"#d33");
+ }
+
+ try{
+  const data=await getBackendStatus();
+
+  show("backend","Backend: "+data.backend+
+   " | Firebase: "+(data.firebase?"Connected":"Disconnected"),
+   "#16834a");
+
+  const a=data.automations||{};
+  show("automation",
+   "Authentication: "+a.authentication+
+   "\nSecure Admin: "+a.secureAdminAccess+
+   "\nSupplier APIs: "+a.supplierIntegrations+
+   "\nPayments: "+a.paymentIntegration+
+   "\nScheduled Tasks: "+a.scheduledTasks+
+   "\nOrder Management: Manual",
+   "#24283b");
+ }catch(error){
+  show("backend","Backend connection failed: "+error.message,"#d33");
+  show("automation","Status unavailable.","#d33");
+ }
+}
+
+onAuthStateChanged(auth,user=>{
+ if(user){
+  $("login").style.display="none";
+  checkStatus(user);
+ }else{
+  show("account","Please login with an authorized admin account.");
+  $("login").style.display="inline-block";
+ }
+});
+
+$("login").addEventListener("click",async()=>{
+ try{
+  await signInWithPopup(auth,new GoogleAuthProvider());
+ }catch(error){
+  show("account","Login failed: "+error.message,"#d33");
+ }
+});
+
+$("refresh").addEventListener("click",()=>{
+ if(auth.currentUser) refreshStatus();
+});
+</script>
+</body>
+</html>

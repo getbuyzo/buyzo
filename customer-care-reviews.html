@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#24283b">
+<title>BUYZO Customer Reviews</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#24283b;font-family:Arial,sans-serif}
+header{background:#24283b;color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900}.logo span{color:#f5c400}
+header a{color:white;text-decoration:none;font-size:13px}
+button{cursor:pointer}
+.btn{border:0;border-radius:7px;padding:11px 15px;background:#ff3f6c;color:white;font-weight:bold}
+.btn.light{background:white;color:#24283b;border:1px solid #ddd}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1100px;margin:25px auto;padding:0 15px}
+h1{font-size:25px;margin:0}
+h2{font-size:18px;margin:0 0 15px}
+.note{font-size:12px;color:#777b8d;line-height:1.6}
+.panel{background:white;border:1px solid #e9eaf0;border-radius:11px;padding:20px;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:20px}
+.stat{background:white;border:1px solid #e9eaf0;border-radius:10px;padding:18px}
+.stat small{color:#777b8d}
+.stat strong{display:block;font-size:27px;margin-top:8px}
+.gold{color:#e6a900}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.filters input,.filters select{padding:11px;border:1px solid #ddd;border-radius:7px;background:white;font-size:14px}
+.filters input{flex:1;min-width:180px}
+.tablewrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top}
+th{font-size:11px;color:#777b8d;text-transform:uppercase}
+.stars{color:#e6a900;white-space:nowrap;font-size:17px;letter-spacing:1px}
+.review-note{max-width:300px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff4d5;color:#806000;font-size:11px;font-weight:bold}
+.empty{text-align:center;padding:35px;color:#777b8d}
+#loginBox{max-width:420px;margin:65px auto;background:white;border:1px solid #e9eaf0;border-radius:12px;padding:24px}
+.field{margin:14px 0}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.field input{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;font-size:14px}
+#loginMessage{color:#d33;font-size:13px;line-height:1.5;margin-top:12px}
+#app{display:none}
+#status{font-size:13px;color:#777b8d;margin-top:12px}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.panel{padding:14px}main{margin:17px auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BUY<span>ZO</span> <small style="font-size:12px">CUSTOMER REVIEWS</small></div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <a href="./customer-care-admin.html">← Customer Care Admin</a>
+    <button id="logoutBtn" class="btn light" style="display:none">Logout</button>
+  </div>
+</header>
+
+<section id="loginBox">
+  <h2>Admin Login</h2>
+  <p class="note">Sign in using your authorized BUYZO Admin account.</p>
+  <form id="loginForm">
+    <div class="field">
+      <label>Email Address</label>
+      <input id="email" type="email" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn" id="loginBtn" type="submit" style="width:100%">Login</button>
+  </form>
+  <div id="loginMessage"></div>
+</section>
+
+<div id="app">
+<main>
+  <div class="topline">
+    <div>
+      <h1>Customer Reviews</h1>
+      <p class="note">View ratings and feedback submitted after completed Customer Care calls.</p>
+    </div>
+    <button class="btn" id="refreshBtn">↻ Refresh</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <small>Total Reviews</small>
+      <strong id="totalReviews">0</strong>
+    </div>
+    <div class="stat">
+      <small>Average Rating</small>
+      <strong id="averageRating" class="gold">—</strong>
+    </div>
+    <div class="stat">
+      <small>Reviews With Notes</small>
+      <strong id="noteCount">0</strong>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="topline">
+      <h2>All Customer Feedback</h2>
+      <span class="note" id="resultCount">0 reviews</span>
+    </div>
+
+    <div class="filters">
+      <input id="searchInput" type="search" placeholder="Search employee, customer ID or call ID...">
+      <select id="ratingFilter">
+        <option value="all">All Ratings</option>
+        <option value="5">5 Stars</option>
+        <option value="4">4 Stars</option>
+        <option value="3">3 Stars</option>
+        <option value="2">2 Stars</option>
+        <option value="1">1 Star</option>
+      </select>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rating</th>
+            <th>Employee</th>
+            <th>Customer UID</th>
+            <th>Customer Note</th>
+            <th>Call ID</th>
+            <th>Date & Time</th>
+          </tr>
+        </thead>
+        <tbody id="reviewRows">
+          <tr><td colspan="6" class="empty">Loading reviews...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="status"></div>
+  </section>
+</main>
+</div>
+
+<script type="module">
+import {auth,BACKEND_URL} from "./firebase.js";
+
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+
+let reviews = [];
+let loading = false;
+let currentUser = null;
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+async function apiRequest(path){
+  if(!auth.currentUser) throw new Error("Please login first.");
+
+  const token = await auth.currentUser.getIdToken();
+
+  const response = await fetch(BACKEND_URL + path,{
+    method:"GET",
+    headers:{
+      "Authorization":"Bearer " + token,
+      "Content-Type":"application/json"
+    }
+  });
+
+  const data = await response.json().catch(()=>({}));
+
+  if(!response.ok){
+    throw new Error(data.message || "Request failed.");
+  }
+
+  return data;
+}
+
+function formatDate(value){
+  if(!value) return "—";
+
+  let date;
+
+  if(typeof value === "object" && value.seconds){
+    date = new Date(value.seconds * 1000);
+  }else if(typeof value === "number"){
+    date = new Date(value);
+  }else if(typeof value === "string"){
+    date = new Date(value);
+  }else{
+    return "—";
+  }
+
+  if(Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("en-IN",{
+    dateStyle:"medium",
+    timeStyle:"short"
+  });
+}
+
+function renderReviews(){
+  const search = $("searchInput").value.trim().toLowerCase();
+  const rating = $("ratingFilter").value;
+
+  const filtered = reviews.filter(review=>{
+    const matchesRating =
+      rating === "all" || Number(review.rating) === Number(rating);
+
+    const searchable = [
+      review.employeeName,
+      review.employeeUid,
+      review.customerUid,
+      review.callId,
+      review.note
+    ].join(" ").toLowerCase();
+
+    return matchesRating && searchable.includes(search);
+  });
+
+  $("totalReviews").textContent = reviews.length;
+
+  const average = reviews.length
+    ? reviews.reduce((sum,item)=>sum + Number(item.rating || 0),0) / reviews.length
+    : 0;
+
+  $("averageRating").textContent =
+    reviews.length ? average.toFixed(1) + " / 5" : "—";
+
+  $("noteCount").textContent =
+    reviews.filter(item=>String(item.note || "").trim()).length;
+
+  $("resultCount").textContent =
+    filtered.length + " of " + reviews.length + " reviews";
+
+  if(!filtered.length){
+    $("reviewRows").innerHTML =
+      '<tr><td colspan="6" class="empty">No customer reviews found.</td></tr>';
+    return;
+  }
+
+  $("reviewRows").innerHTML = filtered.map(review=>{
+    const value = Math.max(0,Math.min(5,Number(review.rating) || 0));
+    const stars = "★".repeat(value) + "☆".repeat(5-value);
+
+    return `
+      <tr>
+        <td>
+          <div class="stars">${stars}</div>
+          <div class="note">${value} / 5</div>
+        </td>
+        <td>
+          <b>${escapeHTML(review.employeeName || "Employee")}</b>
+          <div class="note">${escapeHTML(review.employeeUid || "")}</div>
+        </td>
+        <td>${escapeHTML(review.customerUid || "—")}</td>
+        <td><div class="review-note">${escapeHTML(review.note || "No note provided")}</div></td>
+        <td>${escapeHTML(review.callId || review.id || "—")}</td>
+        <td>${escapeHTML(formatDate(review.createdAt))}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadReviews(){
+  if(loading || !currentUser) return;
+
+  loading = true;
+  $("refreshBtn").disabled = true;
+  $("refreshBtn").textContent = "Loading...";
+  $("status").textContent = "Loading customer reviews...";
+
+  try{
+    const data = await apiRequest("/api/admin/customer-care/reviews");
+
+    reviews = Array.isArray(data.reviews) ? data.reviews : [];
+
+    renderReviews();
+
+    $("status").textContent =
+      "Successfully loaded " + reviews.length + " reviews.";
+
+  }catch(error){
+    $("status").textContent = "Could not load reviews: " + error.message;
+    $("reviewRows").innerHTML =
+      `<tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }finally{
+    loading = false;
+    $("refreshBtn").disabled = false;
+    $("refreshBtn").textContent = "↻ Refresh";
+  }
+}
+
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(loading) return;
+
+  loading = true;
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "Signing in...";
+  $("loginMessage").textContent = "";
+
+  try{
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
+  }catch(error){
+    $("loginMessage").textContent = "Login failed: " + error.message;
+  }finally{
+    loading = false;
+    $("loginBtn").disabled = false;
+    $("loginBtn").textContent = "Login";
+  }
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  await signOut(auth);
+});
+
+$("refreshBtn").addEventListener("click",loadReviews);
+$("searchInput").addEventListener("input",renderReviews);
+$("ratingFilter").addEventListener("change",renderReviews);
+
+onAuthStateChanged(auth,async user=>{
+  currentUser = null;
+
+  if(!user){
+    $("app").style.display = "none";
+    $("loginBox").style.display = "block";
+    $("logoutBtn").style.display = "none";
+    reviews = [];
+    return;
+  }
+
+  try{
+    await apiRequest("/api/admin/verify");
+
+    currentUser = user;
+    $("loginBox").style.display = "none";
+    $("app").style.display = "block";
+    $("logoutBtn").style.display = "inline-block";
+
+    await loadReviews();
+
+  }catch(error){
+    $("loginBox").style.display = "block";
+    $("app").style.display = "none";
+    $("loginMessage").textContent =
+      "Admin verification failed: " + error.message;
+
+    await signOut(auth);
+  }
+});
+</script>
+</body>
+</html>

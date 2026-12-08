@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUYZO – Payment Verification</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#f8f8fa;
+  font-family:Arial,sans-serif;
+  color:#282c3f;
+}
+.card{
+  width:100%;
+  max-width:430px;
+  background:white;
+  padding:30px 22px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 5px 25px #0000000d;
+}
+.logo{font-size:32px;font-weight:900;margin-bottom:25px}
+.logo span{color:#f5bd16}
+#icon{font-size:48px;margin:15px}
+h2{margin:10px 0}
+p{font-size:14px;line-height:1.6;color:#777}
+button{
+  width:100%;
+  border:0;
+  border-radius:5px;
+  padding:14px;
+  margin-top:12px;
+  background:#ff3f6c;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+.secondary{background:#282c3f}
+#orderId{font-size:12px;word-break:break-all;color:#555}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">BUY<span>ZO</span></div>
+  <div id="icon">⏳</div>
+  <h2 id="heading">Verifying Your Payment</h2>
+  <p id="message">Please wait. Do not close this page.</p>
+  <p id="orderId"></p>
+  <button id="retry" style="display:none" onclick="verifyPayment()">TRY AGAIN</button>
+  <button class="secondary" onclick="location.href='./'">BACK TO BUYZO</button>
+</div>
+
+<script type="module">
+import {auth} from "./firebase.js";
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const BACKEND_URL="https://buyzo-53i6.onrender.com";
+const params=new URLSearchParams(location.search);
+const orderId=params.get("order_id");
+
+const icon=document.getElementById("icon");
+const heading=document.getElementById("heading");
+const message=document.getElementById("message");
+const orderText=document.getElementById("orderId");
+const retry=document.getElementById("retry");
+
+let currentUser=null;
+let checking=false;
+
+if(orderId){
+  orderText.textContent="Order ID: "+orderId;
+}else{
+  showError("Order ID is missing. Please check your order.");
+}
+
+function showError(text){
+  icon.textContent="⚠️";
+  heading.textContent="Verification Unavailable";
+  message.textContent=text;
+  retry.style.display="block";
+}
+
+async function verifyPayment(){
+  if(checking)return;
+  if(!orderId){
+    showError("Order ID is missing.");
+    return;
+  }
+  if(!currentUser){
+    showError("Please login with the same BUYZO account used during checkout.");
+    return;
+  }
+
+  checking=true;
+  retry.disabled=true;
+  retry.style.display="none";
+  icon.textContent="⏳";
+  heading.textContent="Verifying Your Payment";
+  message.textContent="Connecting securely to BUYZO Backend...";
+
+  try{
+    const token=await currentUser.getIdToken();
+
+    const response=await fetch(
+      BACKEND_URL+"/api/payments/"+encodeURIComponent(orderId)+"/verify",
+      {
+        method:"GET",
+        headers:{
+          "Authorization":"Bearer "+token
+        }
+      }
+    );
+
+    const data=await response.json().catch(()=>({}));
+
+    if(!response.ok){
+      throw new Error(data.message||"Payment verification failed.");
+    }
+
+    const status=String(
+      data.paymentStatus||data.status||""
+    ).toUpperCase();
+
+    if(status==="PAID"||status==="SUCCESS"||status==="COMPLETED"){
+      icon.textContent="✅";
+      heading.textContent="Payment Successful!";
+      message.textContent="Your payment has been verified by BUYZO. Your order is recorded.";
+      return;
+    }
+
+    if(status==="PENDING"||status==="ACTIVE"||status==="NOT_ATTEMPTED"){
+      icon.textContent="⏳";
+      heading.textContent="Payment Pending";
+      message.textContent="Cashfree has not confirmed your payment yet. Please try verification again later.";
+      retry.style.display="block";
+      return;
+    }
+
+    icon.textContent="❌";
+    heading.textContent="Payment Not Confirmed";
+    message.textContent="Your order payment is not marked as successful. Please contact BUYZO support if money was deducted.";
+    retry.style.display="block";
+
+  }catch(error){
+    showError(error.message||"Could not verify payment. Please try again.");
+  }finally{
+    checking=false;
+    retry.disabled=false;
+  }
+}
+
+onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  if(user){
+    verifyPayment();
+  }else{
+    showError("Please login to BUYZO using the same account used for checkout.");
+  }
+});
+
+window.verifyPayment=verifyPayment;
+</script>
+</body>
+</html>

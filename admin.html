@@ -35,10 +35,21 @@ th{color:#777b8d;font-size:11px}
 .pill{background:#fff1d4;color:#8a6500;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
 .btn{border:0;border-radius:5px;padding:11px 15px;background:var(--pink);color:white;font-weight:bold;cursor:pointer}
 .btn.light{background:white;color:var(--dark);border:1px solid var(--line)}
+.btn.danger{background:#e74c3c}
+.btn.small{padding:7px 10px;font-size:12px}
 .supplier{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
 .supplier p{font-size:12px;color:#777b8d;margin:5px 0}
 .note{font-size:12px;color:#777b8d;line-height:1.6;margin-top:14px}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:white;color:var(--dark)}
+.field textarea{resize:vertical;min-height:75px}
+.field.full{grid-column:1/-1}
+.product-actions{display:flex;gap:6px;flex-wrap:wrap}
+.product-name{font-weight:bold}
+.empty{text-align:center;padding:25px;color:#777b8d}
+#message{font-size:13px;margin-top:12px;color:#16834a}
 @media(max-width:760px){
 .layout{grid-template-columns:1fr}
 aside{display:flex;overflow:auto;padding:8px;position:sticky;top:0;z-index:5}
@@ -46,6 +57,7 @@ aside button{white-space:nowrap;width:auto;margin:0}
 main{padding:15px}
 .stats{grid-template-columns:repeat(2,1fr)}
 header{padding:14px}
+.formgrid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -74,12 +86,11 @@ header{padding:14px}
 
 <section class="section active" id="overview">
 <div class="stats">
-<div class="stat"><small>Total Products</small><strong>10</strong></div>
+<div class="stat"><small>Total Products</small><strong id="totalProducts">0</strong></div>
 <div class="stat"><small>Demo Orders</small><strong>24</strong></div>
 <div class="stat"><small>Demo Sales</small><strong>₹18,450</strong></div>
 <div class="stat"><small>Estimated Margin</small><strong>₹2,760</strong></div>
 </div>
-
 <div class="panel">
 <h2>Recent Demo Orders</h2>
 <div class="tablewrap">
@@ -97,25 +108,78 @@ header{padding:14px}
 
 <section class="section" id="products">
 <div class="panel">
-<h2>Product Catalogue</h2>
+<div class="topline">
+<h2 style="margin:0">Product Catalogue</h2>
+<button class="btn" onclick="openProductForm()">＋ Add Product</button>
+</div>
+
+<div id="productForm" style="display:none;background:#fafafd;border:1px solid var(--line);padding:16px;border-radius:8px;margin-bottom:20px">
+<h2 id="formTitle">Add New Product</h2>
+<form id="productEditor">
+<input type="hidden" id="productId">
+<div class="formgrid">
+<div class="field">
+<label>Product Name *</label>
+<input id="pName" required maxlength="100" placeholder="Enter product name">
+</div>
+<div class="field">
+<label>Category *</label>
+<select id="pCategory" required>
+<option value="">Select category</option>
+<option>Fashion</option>
+<option>Electronics</option>
+<option>Home</option>
+<option>Beauty</option>
+<option>Toys</option>
+<option>Accessories</option>
+<option>Other</option>
+</select>
+</div>
+<div class="field">
+<label>Selling Price (₹) *</label>
+<input id="pPrice" type="number" min="1" step="1" required placeholder="399">
+</div>
+<div class="field">
+<label>Original Price (₹)</label>
+<input id="pOld" type="number" min="0" step="1" placeholder="699">
+</div>
+<div class="field">
+<label>Product Emoji</label>
+<input id="pEmoji" maxlength="10" placeholder="👕">
+</div>
+<div class="field">
+<label>Supplier Name</label>
+<input id="pSupplier" maxlength="80" placeholder="Demo Supplier A">
+</div>
+<div class="field full">
+<label>Product Description</label>
+<textarea id="pDesc" maxlength="500" placeholder="Describe your product"></textarea>
+</div>
+<div class="field">
+<label>Product Status</label>
+<select id="pActive">
+<option value="true">Active</option>
+<option value="false">Inactive</option>
+</select>
+</div>
+</div>
+<div class="actions">
+<button class="btn" type="submit">Save Product</button>
+<button class="btn light" type="button" onclick="closeProductForm()">Cancel</button>
+</div>
+<p id="message"></p>
+</form>
+</div>
+
 <div class="tablewrap">
 <table>
-<thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Supplier</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td>Everyday Cotton T-Shirt</td><td>Fashion</td><td>₹399</td><td>Demo Supplier A</td><td>Demo</td></tr>
-<tr><td>Classic Casual Sneakers</td><td>Fashion</td><td>₹899</td><td>Demo Supplier B</td><td>Demo</td></tr>
-<tr><td>Wireless Earbuds</td><td>Electronics</td><td>₹799</td><td>Demo Supplier A</td><td>Demo</td></tr>
-<tr><td>Smart Fitness Watch</td><td>Electronics</td><td>₹1,199</td><td>Demo Supplier C</td><td>Demo</td></tr>
-<tr><td>Minimal Desk Lamp</td><td>Home</td><td>₹549</td><td>Demo Supplier B</td><td>Demo</td></tr>
-<tr><td>Kitchen Storage Set</td><td>Home</td><td>₹299</td><td>Demo Supplier A</td><td>Demo</td></tr>
-<tr><td>Daily Glow Skincare Kit</td><td>Beauty</td><td>₹499</td><td>Demo Supplier C</td><td>Demo</td></tr>
-<tr><td>Makeup Essentials Set</td><td>Beauty</td><td>₹349</td><td>Demo Supplier B</td><td>Demo</td></tr>
-<tr><td>Monster Truck Toy</td><td>Toys</td><td>₹649</td><td>Demo Supplier A</td><td>Demo</td></tr>
-<tr><td>Building Blocks Set</td><td>Toys</td><td>₹449</td><td>Demo Supplier C</td><td>Demo</td></tr>
-</tbody>
+<thead>
+<tr><th>Product</th><th>Category</th><th>Price</th><th>Supplier</th><th>Status</th><th>Actions</th></tr>
+</thead>
+<tbody id="productRows"></tbody>
 </table>
 </div>
-<p class="note">These are sample products. Real product importing will require authorized supplier API access.</p>
+<p class="note">Products are stored in this browser's local demo storage. This is not a live database.</p>
 </div>
 </section>
 
@@ -139,13 +203,11 @@ header{padding:14px}
 <section class="section" id="suppliers">
 <div class="panel">
 <h2>Supplier Connections</h2>
-
 <div class="supplier"><div><b>Meesho</b><p>Official partner/API access required</p></div><span class="pill">Pending</span></div>
 <div class="supplier"><div><b>Amazon</b><p>Authorized API credentials required</p></div><span class="pill">Not connected</span></div>
 <div class="supplier"><div><b>Flipkart</b><p>Seller API access required</p></div><span class="pill">Not connected</span></div>
 <div class="supplier"><div><b>Myntra</b><p>Authorized integration required</p></div><span class="pill">Not connected</span></div>
 <div class="supplier"><div><b>Shopify / Custom Supplier</b><p>Store API credentials required</p></div><span class="pill">Not connected</span></div>
-
 <div class="actions">
 <button class="btn" onclick="alert('Demo preview only. Live connection requires official API access and secure backend setup.')">＋ Connect New Supplier</button>
 <button class="btn light" onclick="alert('Demo only. No real supplier sync is running.')">Preview Sync</button>
@@ -186,16 +248,158 @@ header{padding:14px}
 </main>
 </div>
 
+<script src="./store-data.js"></script>
 <script>
+const money = value => "₹" + Number(value || 0).toLocaleString("en-IN");
+
+function getProducts(){
+  return window.BUYZOStore.getProducts();
+}
+
+function saveProducts(products){
+  window.BUYZOStore.saveProducts(products);
+  renderProducts();
+}
+
+function renderProducts(){
+  const products = getProducts();
+  const rows = document.getElementById("productRows");
+
+  document.getElementById("totalProducts").textContent = products.length;
+
+  if(!products.length){
+    rows.innerHTML = '<tr><td colspan="6" class="empty">No products added yet.</td></tr>';
+    return;
+  }
+
+  rows.innerHTML = products.map(p => `
+    <tr>
+      <td><span class="product-name">${escapeHTML(p.emoji || "📦")} ${escapeHTML(p.name)}</span></td>
+      <td>${escapeHTML(p.category || "Other")}</td>
+      <td>${money(p.price)}</td>
+      <td>${escapeHTML(p.supplier || "—")}</td>
+      <td><span class="pill">${p.active === false ? "Inactive" : "Active"}</span></td>
+      <td>
+        <div class="product-actions">
+          <button class="btn small light" onclick="editProduct(${Number(p.id)})">Edit</button>
+          <button class="btn small light" onclick="toggleProduct(${Number(p.id)})">${p.active === false ? "Activate" : "Deactivate"}</button>
+          <button class="btn small danger" onclick="deleteProduct(${Number(p.id)})">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+function openProductForm(){
+  document.getElementById("productEditor").reset();
+  document.getElementById("productId").value = "";
+  document.getElementById("formTitle").textContent = "Add New Product";
+  document.getElementById("pActive").value = "true";
+  document.getElementById("message").textContent = "";
+  document.getElementById("productForm").style.display = "block";
+  document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
+}
+
+function closeProductForm(){
+  document.getElementById("productForm").style.display = "none";
+}
+
+function editProduct(id){
+  const product = getProducts().find(p => Number(p.id) === Number(id));
+  if(!product) return;
+
+  document.getElementById("productId").value = product.id;
+  document.getElementById("pName").value = product.name || "";
+  document.getElementById("pCategory").value = product.category || "Other";
+  document.getElementById("pPrice").value = product.price || "";
+  document.getElementById("pOld").value = product.old || "";
+  document.getElementById("pEmoji").value = product.emoji || "";
+  document.getElementById("pSupplier").value = product.supplier || "";
+  document.getElementById("pDesc").value = product.desc || "";
+  document.getElementById("pActive").value = product.active === false ? "false" : "true";
+
+  document.getElementById("formTitle").textContent = "Edit Product";
+  document.getElementById("message").textContent = "";
+  document.getElementById("productForm").style.display = "block";
+  document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("productEditor").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const products = getProducts();
+  const idValue = document.getElementById("productId").value;
+  const existing = idValue ? products.find(p => Number(p.id) === Number(idValue)) : null;
+
+  const product = {
+    id: existing ? existing.id : Date.now(),
+    name: document.getElementById("pName").value.trim(),
+    category: document.getElementById("pCategory").value,
+    price: Number(document.getElementById("pPrice").value),
+    old: Number(document.getElementById("pOld").value) || 0,
+    emoji: document.getElementById("pEmoji").value.trim() || "📦",
+    supplier: document.getElementById("pSupplier").value.trim() || "Custom Supplier",
+    desc: document.getElementById("pDesc").value.trim(),
+    active: document.getElementById("pActive").value === "true"
+  };
+
+  if(!product.name || !product.category || product.price <= 0){
+    alert("Please enter a valid product name, category and price.");
+    return;
+  }
+
+  if(existing){
+    const index = products.findIndex(p => Number(p.id) === Number(idValue));
+    products[index] = product;
+  }else{
+    products.unshift(product);
+  }
+
+  try{
+    saveProducts(products);
+    document.getElementById("message").textContent = "Product saved successfully!";
+    closeProductForm();
+  }catch(error){
+    alert("Could not save product. Browser storage may be full or unavailable.");
+  }
+});
+
+function toggleProduct(id){
+  const products = getProducts();
+  const product = products.find(p => Number(p.id) === Number(id));
+  if(!product) return;
+
+  product.active = product.active === false;
+  saveProducts(products);
+}
+
+function deleteProduct(id){
+  const product = getProducts().find(p => Number(p.id) === Number(id));
+  if(!product) return;
+
+  if(!confirm('Delete "' + product.name + '"?')) return;
+
+  saveProducts(getProducts().filter(p => Number(p.id) !== Number(id)));
+}
+
 document.querySelectorAll("aside button").forEach(button=>{
-button.addEventListener("click",()=>{
-document.querySelectorAll("aside button").forEach(x=>x.classList.remove("active"));
-document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
-button.classList.add("active");
-document.getElementById(button.dataset.page).classList.add("active");
-document.getElementById("heading").textContent=button.textContent.trim().replace(/^\\S+\\s/,"");
+  button.addEventListener("click",()=>{
+    document.querySelectorAll("aside button").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById(button.dataset.page).classList.add("active");
+    document.getElementById("heading").textContent = button.textContent.trim().replace(/^\S+\s/,"");
+    if(button.dataset.page === "products") renderProducts();
+  });
 });
-});
+
+renderProducts();
 </script>
 </body>
 </html>

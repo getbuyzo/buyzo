@@ -72,8 +72,8 @@ module.exports = function registerCustomerCareTaskRoutes({
     }
   };
 
-  const timestamp = () => admin.firestore.Timestamp.now();
-  const fieldTime = () => admin.firestore.FieldValue.serverTimestamp();
+  const fieldTime = () =>
+    admin.firestore.FieldValue.serverTimestamp();
 
   function clean(value, max = 500) {
     return typeof value === "string"
@@ -134,6 +134,7 @@ module.exports = function registerCustomerCareTaskRoutes({
 
       await db.runTransaction(async tx => {
         const currentSnap = await tx.get(taskRef);
+
         if (!currentSnap.exists) return;
 
         const current = currentSnap.data();
@@ -184,21 +185,32 @@ module.exports = function registerCustomerCareTaskRoutes({
 
     await releaseExpiredOffers();
 
+    // Single-field queries avoid composite-index dependency.
     const [tasksSnap, staffSnap] = await Promise.all([
       db.collection(TASKS)
         .where("status", "==", "queued")
-        .orderBy("createdAt", "asc")
         .limit(50)
         .get(),
 
       db.collection(STAFF)
         .where("active", "==", true)
-        .where("availability", "==", "online")
         .limit(100)
         .get()
     ]);
 
     if (tasksSnap.empty || staffSnap.empty) return;
+
+    const queuedTasks = tasksSnap.docs.slice().sort((a, b) => {
+      const aTime = a.data().createdAt?.toMillis
+        ? a.data().createdAt.toMillis()
+        : 0;
+
+      const bTime = b.data().createdAt?.toMillis
+        ? b.data().createdAt.toMillis()
+        : 0;
+
+      return aTime - bTime;
+    });
 
     const employees = staffSnap.docs
       .map(doc => ({
@@ -207,6 +219,7 @@ module.exports = function registerCustomerCareTaskRoutes({
         data: doc.data()
       }))
       .filter(e =>
+        e.data.availability === "online" &&
         getStaffOnlineStatus(e.data) &&
         !e.data.activeTaskId
       )
@@ -214,15 +227,17 @@ module.exports = function registerCustomerCareTaskRoutes({
         const aTime = a.data.lastAssignedAt?.toMillis
           ? a.data.lastAssignedAt.toMillis()
           : 0;
+
         const bTime = b.data.lastAssignedAt?.toMillis
           ? b.data.lastAssignedAt.toMillis()
           : 0;
+
         return aTime - bTime;
       });
 
     let index = 0;
 
-    for (const taskDoc of tasksSnap.docs) {
+    for (const taskDoc of queuedTasks) {
       if (index >= employees.length) break;
 
       const employee = employees[index++];
@@ -267,6 +282,18 @@ module.exports = function registerCustomerCareTaskRoutes({
     }
   }
 
+  // Dispatch failure will not fail task creation.
+  async function safeDispatchQueuedTasks() {
+    try {
+      await dispatchQueuedTasks();
+    } catch (error) {
+      console.error(
+        "Customer Care task dispatch failed:",
+        error
+      );
+    }
+  }
+
   // ADMIN: Create Task
   app.post(
     "/api/admin/customer-care/tasks",
@@ -300,6 +327,7 @@ module.exports = function registerCustomerCareTaskRoutes({
         }
 
         const order = orderSnap.data();
+
         customerName ||= order.customerName || "";
         customerUid ||= order.userId || "";
       }
@@ -321,7 +349,7 @@ module.exports = function registerCustomerCareTaskRoutes({
         updatedAt: fieldTime()
       });
 
-      await dispatchQueuedTasks();
+      await safeDispatchQueuedTasks();
 
       const saved = await taskRef.get();
 
@@ -339,7 +367,7 @@ module.exports = function registerCustomerCareTaskRoutes({
     authenticate,
     requireAdmin,
     route(async (req, res) => {
-      await dispatchQueuedTasks();
+      await safeDispatchQueuedTasks();
 
       const snapshot = await db.collection(TASKS)
         .orderBy("createdAt", "desc")
@@ -359,7 +387,8 @@ module.exports = function registerCustomerCareTaskRoutes({
     authenticate,
     requireAdmin,
     route(async (req, res) => {
-      const taskRef = db.collection(TASKS).doc(req.params.taskId);
+      const taskRef = db.collection(TASKS)
+        .doc(req.params.taskId);
 
       await db.runTransaction(async tx => {
         const taskSnap = await tx.get(taskRef);
@@ -378,7 +407,9 @@ module.exports = function registerCustomerCareTaskRoutes({
         let staffSnap = null;
 
         if (task.assignedEmployeeUid) {
-          staffRef = db.collection(STAFF).doc(task.assignedEmployeeUid);
+          staffRef = db.collection(STAFF)
+            .doc(task.assignedEmployeeUid);
+
           staffSnap = await tx.get(staffRef);
         }
 
@@ -401,7 +432,7 @@ module.exports = function registerCustomerCareTaskRoutes({
         }
       });
 
-      await dispatchQueuedTasks();
+      await safeDispatchQueuedTasks();
 
       res.json({
         success: true,
@@ -416,7 +447,7 @@ module.exports = function registerCustomerCareTaskRoutes({
     authenticate,
     requireCustomerCareStaff,
     route(async (req, res) => {
-      await dispatchQueuedTasks();
+      await safeDispatchQueuedTasks();
 
       const staffSnap = await db.collection(STAFF)
         .doc(req.user.uid)
@@ -425,7 +456,10 @@ module.exports = function registerCustomerCareTaskRoutes({
       const activeTaskId = staffSnap.data()?.activeTaskId;
 
       if (!activeTaskId) {
-        return res.json({ success: true, task: null });
+        return res.json({
+          success: true,
+          task: null
+        });
       }
 
       const taskSnap = await db.collection(TASKS)
@@ -433,7 +467,10 @@ module.exports = function registerCustomerCareTaskRoutes({
         .get();
 
       if (!taskSnap.exists) {
-        return res.json({ success: true, task: null });
+        return res.json({
+          success: true,
+          task: null
+        });
       }
 
       const task = viewTask(taskSnap);
@@ -442,10 +479,16 @@ module.exports = function registerCustomerCareTaskRoutes({
         task.assignedEmployeeUid !== req.user.uid ||
         !["offered", "accepted", "in_progress"].includes(task.status)
       ) {
-        return res.json({ success: true, task: null });
+        return res.json({
+          success: true,
+          task: null
+        });
       }
 
-      res.json({ success: true, task });
+      res.json({
+        success: true,
+        task
+      });
     })
   );
 
@@ -455,8 +498,11 @@ module.exports = function registerCustomerCareTaskRoutes({
     authenticate,
     requireCustomerCareStaff,
     route(async (req, res) => {
-      const taskRef = db.collection(TASKS).doc(req.params.taskId);
-      const staffRef = db.collection(STAFF).doc(req.user.uid);
+      const taskRef = db.collection(TASKS)
+        .doc(req.params.taskId);
+
+      const staffRef = db.collection(STAFF)
+        .doc(req.user.uid);
 
       await db.runTransaction(async tx => {
         const [taskSnap, staffSnap] = await Promise.all([
@@ -465,7 +511,10 @@ module.exports = function registerCustomerCareTaskRoutes({
         ]);
 
         if (!taskSnap.exists || !staffSnap.exists) {
-          throw errorWithStatus("Task or employee not found.", 404);
+          throw errorWithStatus(
+            "Task or employee not found.",
+            404
+          );
         }
 
         const task = taskSnap.data();
@@ -507,8 +556,11 @@ module.exports = function registerCustomerCareTaskRoutes({
     authenticate,
     requireCustomerCareStaff,
     route(async (req, res) => {
-      const taskRef = db.collection(TASKS).doc(req.params.taskId);
-      const staffRef = db.collection(STAFF).doc(req.user.uid);
+      const taskRef = db.collection(TASKS)
+        .doc(req.params.taskId);
+
+      const staffRef = db.collection(STAFF)
+        .doc(req.user.uid);
 
       await db.runTransaction(async tx => {
         const [taskSnap, staffSnap] = await Promise.all([
@@ -517,7 +569,10 @@ module.exports = function registerCustomerCareTaskRoutes({
         ]);
 
         if (!taskSnap.exists || !staffSnap.exists) {
-          throw errorWithStatus("Task or employee not found.", 404);
+          throw errorWithStatus(
+            "Task or employee not found.",
+            404
+          );
         }
 
         const task = taskSnap.data();
@@ -526,7 +581,10 @@ module.exports = function registerCustomerCareTaskRoutes({
           task.status !== "offered" ||
           task.assignedEmployeeUid !== req.user.uid
         ) {
-          throw errorWithStatus("Task is not assigned to you.", 409);
+          throw errorWithStatus(
+            "Task is not assigned to you.",
+            409
+          );
         }
 
         tx.update(taskRef, {
@@ -547,7 +605,7 @@ module.exports = function registerCustomerCareTaskRoutes({
         }
       });
 
-      await dispatchQueuedTasks();
+      await safeDispatchQueuedTasks();
 
       res.json({
         success: true,
@@ -562,7 +620,8 @@ module.exports = function registerCustomerCareTaskRoutes({
     authenticate,
     requireCustomerCareStaff,
     route(async (req, res) => {
-      const taskRef = db.collection(TASKS).doc(req.params.taskId);
+      const taskRef = db.collection(TASKS)
+        .doc(req.params.taskId);
 
       await db.runTransaction(async tx => {
         const taskSnap = await tx.get(taskRef);
@@ -577,7 +636,10 @@ module.exports = function registerCustomerCareTaskRoutes({
           task.assignedEmployeeUid !== req.user.uid ||
           task.status !== "accepted"
         ) {
-          throw errorWithStatus("Accept the task before starting.", 409);
+          throw errorWithStatus(
+            "Accept the task before starting.",
+            409
+          );
         }
 
         tx.update(taskRef, {
@@ -600,8 +662,12 @@ module.exports = function registerCustomerCareTaskRoutes({
     authenticate,
     requireCustomerCareStaff,
     route(async (req, res) => {
-      const taskRef = db.collection(TASKS).doc(req.params.taskId);
-      const staffRef = db.collection(STAFF).doc(req.user.uid);
+      const taskRef = db.collection(TASKS)
+        .doc(req.params.taskId);
+
+      const staffRef = db.collection(STAFF)
+        .doc(req.user.uid);
+
       const resultNote = clean(req.body?.resultNote, 1000);
 
       await db.runTransaction(async tx => {
@@ -611,7 +677,10 @@ module.exports = function registerCustomerCareTaskRoutes({
         ]);
 
         if (!taskSnap.exists || !staffSnap.exists) {
-          throw errorWithStatus("Task or employee not found.", 404);
+          throw errorWithStatus(
+            "Task or employee not found.",
+            404
+          );
         }
 
         const task = taskSnap.data();
@@ -620,7 +689,10 @@ module.exports = function registerCustomerCareTaskRoutes({
           task.assignedEmployeeUid !== req.user.uid ||
           !["accepted", "in_progress"].includes(task.status)
         ) {
-          throw errorWithStatus("Task cannot be completed.", 409);
+          throw errorWithStatus(
+            "Task cannot be completed.",
+            409
+          );
         }
 
         tx.update(taskRef, {
@@ -638,7 +710,7 @@ module.exports = function registerCustomerCareTaskRoutes({
         }
       });
 
-      await dispatchQueuedTasks();
+      await safeDispatchQueuedTasks();
 
       res.json({
         success: true,

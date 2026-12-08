@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUYZO Admin Panel</title>
+<style>
+:root{--dark:#24283b;--pink:#ff3f6c;--yellow:#f6c51b;--bg:#f6f7fb;--line:#e9eaf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+header{background:var(--dark);color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900}.logo span{color:var(--yellow)}
+header a{color:white;text-decoration:none}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 60px)}
+aside{background:white;border-right:1px solid var(--line);padding:15px}
+aside button{display:block;width:100%;text-align:left;padding:14px;border:0;background:white;border-radius:6px;margin-bottom:5px;font-weight:bold;color:var(--dark);cursor:pointer}
+aside button.active,aside button:hover{background:#fff0f4;color:var(--pink)}
+main{padding:25px;max-width:1400px;width:100%;margin:auto}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;margin:0}
+.demo{background:#fff1c6;color:#805d00;padding:9px 12px;border-radius:5px;font-size:12px;font-weight:bold}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:9px;padding:18px}
+.stat small{color:#777b8d}
+.stat strong{display:block;font-size:25px;margin-top:10px}
+.panel{margin-top:18px}
+.panel h2{font-size:17px;margin:0 0 17px}
+.section{display:none}
+.section.active{display:block}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:#777b8d;font-size:11px}
+.pill{background:#fff1d4;color:#8a6500;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
+.btn{border:0;border-radius:5px;padding:11px 15px;background:var(--pink);color:white;font-weight:bold;cursor:pointer}
+.btn.light{background:white;color:var(--dark);border:1px solid var(--line)}
+.supplier{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.supplier p{font-size:12px;color:#777b8d;margin:5px 0}
+.note{font-size:12px;color:#777b8d;line-height:1.6;margin-top:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:760px){
+.layout{grid-template-columns:1fr}
+aside{display:flex;overflow:auto;padding:8px;position:sticky;top:0;z-index:5}
+aside button{white-space:nowrap;width:auto;margin:0}
+main{padding:15px}
+.stats{grid-template-columns:repeat(2,1fr)}
+header{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">BUY<span>ZO</span> <small style="font-size:13px">ADMIN</small></div>
+<a href="./">← View Store</a>
+</header>
+
+<div class="layout">
+<aside>
+<button class="active" data-page="overview">▦ Overview</button>
+<button data-page="products">▣ Products</button>
+<button data-page="orders">▤ Orders</button>
+<button data-page="suppliers">⇄ Suppliers & APIs</button>
+<button data-page="reports">▥ Reports</button>
+<button data-page="settings">⚙ Settings</button>
+</aside>
+
+<main>
+<div class="topline">
+<h1 id="heading">Dashboard Overview</h1>
+<span class="demo">DEMO ADMIN · MOCK DATA</span>
+</div>
+
+<section class="section active" id="overview">
+<div class="stats">
+<div class="stat"><small>Total Products</small><strong>10</strong></div>
+<div class="stat"><small>Demo Orders</small><strong>24</strong></div>
+<div class="stat"><small>Demo Sales</small><strong>₹18,450</strong></div>
+<div class="stat"><small>Estimated Margin</small><strong>₹2,760</strong></div>
+</div>
+
+<div class="panel">
+<h2>Recent Demo Orders</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>BZ-DEMO-1024</td><td>Demo Customer 1</td><td>₹1,299</td><td><span class="pill">Processing</span></td></tr>
+<tr><td>BZ-DEMO-1023</td><td>Demo Customer 2</td><td>₹799</td><td><span class="pill">Shipped</span></td></tr>
+<tr><td>BZ-DEMO-1022</td><td>Demo Customer 3</td><td>₹549</td><td><span class="pill">Delivered</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="section" id="products">
+<div class="panel">
+<h2>Product Catalogue</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Supplier</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Everyday Cotton T-Shirt</td><td>Fashion</td><td>₹399</td><td>Demo Supplier A</td><td>Demo</td></tr>
+<tr><td>Classic Casual Sneakers</td><td>Fashion</td><td>₹899</td><td>Demo Supplier B</td><td>Demo</td></tr>
+<tr><td>Wireless Earbuds</td><td>Electronics</td><td>₹799</td><td>Demo Supplier A</td><td>Demo</td></tr>
+<tr><td>Smart Fitness Watch</td><td>Electronics</td><td>₹1,199</td><td>Demo Supplier C</td><td>Demo</td></tr>
+<tr><td>Minimal Desk Lamp</td><td>Home</td><td>₹549</td><td>Demo Supplier B</td><td>Demo</td></tr>
+<tr><td>Kitchen Storage Set</td><td>Home</td><td>₹299</td><td>Demo Supplier A</td><td>Demo</td></tr>
+<tr><td>Daily Glow Skincare Kit</td><td>Beauty</td><td>₹499</td><td>Demo Supplier C</td><td>Demo</td></tr>
+<tr><td>Makeup Essentials Set</td><td>Beauty</td><td>₹349</td><td>Demo Supplier B</td><td>Demo</td></tr>
+<tr><td>Monster Truck Toy</td><td>Toys</td><td>₹649</td><td>Demo Supplier A</td><td>Demo</td></tr>
+<tr><td>Building Blocks Set</td><td>Toys</td><td>₹449</td><td>Demo Supplier C</td><td>Demo</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">These are sample products. Real product importing will require authorized supplier API access.</p>
+</div>
+</section>
+
+<section class="section" id="orders">
+<div class="panel">
+<h2>Orders</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>BZ-DEMO-1024</td><td>Demo Customer 1</td><td>2</td><td>₹1,299</td><td>Processing</td></tr>
+<tr><td>BZ-DEMO-1023</td><td>Demo Customer 2</td><td>1</td><td>₹799</td><td>Shipped</td></tr>
+<tr><td>BZ-DEMO-1022</td><td>Demo Customer 3</td><td>3</td><td>₹549</td><td>Delivered</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">No real customer orders are accepted in demo mode.</p>
+</div>
+</section>
+
+<section class="section" id="suppliers">
+<div class="panel">
+<h2>Supplier Connections</h2>
+
+<div class="supplier"><div><b>Meesho</b><p>Official partner/API access required</p></div><span class="pill">Pending</span></div>
+<div class="supplier"><div><b>Amazon</b><p>Authorized API credentials required</p></div><span class="pill">Not connected</span></div>
+<div class="supplier"><div><b>Flipkart</b><p>Seller API access required</p></div><span class="pill">Not connected</span></div>
+<div class="supplier"><div><b>Myntra</b><p>Authorized integration required</p></div><span class="pill">Not connected</span></div>
+<div class="supplier"><div><b>Shopify / Custom Supplier</b><p>Store API credentials required</p></div><span class="pill">Not connected</span></div>
+
+<div class="actions">
+<button class="btn" onclick="alert('Demo preview only. Live connection requires official API access and secure backend setup.')">＋ Connect New Supplier</button>
+<button class="btn light" onclick="alert('Demo only. No real supplier sync is running.')">Preview Sync</button>
+</div>
+<p class="note">Never paste API secrets into this public demo or GitHub. Live credentials must be stored securely on a private backend server.</p>
+</div>
+</section>
+
+<section class="section" id="reports">
+<div class="stats">
+<div class="stat"><small>Demo Gross Sales</small><strong>₹18,450</strong></div>
+<div class="stat"><small>Demo Product Cost</small><strong>₹15,690</strong></div>
+<div class="stat"><small>Demo Gross Margin</small><strong>₹2,760</strong></div>
+<div class="stat"><small>Demo Margin Rate</small><strong>14.96%</strong></div>
+</div>
+<div class="panel">
+<h2>Supplier-wise Demo Summary</h2>
+<p>Demo Supplier A <b style="float:right">₹1,140</b></p>
+<hr>
+<p>Demo Supplier B <b style="float:right">₹920</b></p>
+<hr>
+<p>Demo Supplier C <b style="float:right">₹700</b></p>
+</div>
+</section>
+
+<section class="section" id="settings">
+<div class="panel">
+<h2>Store Settings</h2>
+<p><b>Store name:</b> BUYZO</p>
+<p><b>Tagline:</b> Shop Smart. Save More.</p>
+<p><b>Environment:</b> Demo</p>
+<p><b>Payments:</b> Disabled</p>
+<p><b>Real order placement:</b> Disabled</p>
+<p class="note">This is a public preview, not a secure production admin system. Admin authentication and a private backend are required before handling real customers, payments, orders or API credentials.</p>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+document.querySelectorAll("aside button").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll("aside button").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+button.classList.add("active");
+document.getElementById(button.dataset.page).classList.add("active");
+document.getElementById("heading").textContent=button.textContent.trim().replace(/^\\S+\\s/,"");
+});
+});
+</script>
+</body>
+</html>

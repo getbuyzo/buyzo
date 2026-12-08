@@ -2,981 +2,775 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>BUYZO Customer Care</title>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:#0b1220;color:#fff;padding:20px}
-    .container{width:100%;max-width:500px;margin:0 auto}
-    .brand{text-align:center;margin:10px 0 25px}
-    .logo{width:65px;height:65px;border-radius:20px;background:#f5c400;color:#111;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:0 auto 12px}
-    h1{font-size:27px;margin:0}
-    .subtitle{color:#9ca9bd;font-size:13px;margin-top:8px}
-    .card{background:#151f30;border:1px solid #29364b;border-radius:18px;padding:22px;margin-bottom:16px}
-    h2{font-size:20px;margin:0 0 18px}
-    h3{font-size:16px;margin:0 0 12px}
-    label{display:block;font-size:13px;color:#b8c3d4;margin:15px 0 7px}
-    input,textarea{width:100%;padding:14px;border-radius:10px;border:1px solid #35445c;background:#0c1524;color:white;font-size:15px;outline:none}
-    textarea{resize:vertical;min-height:75px}
-    button{width:100%;padding:14px;border:0;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:12px}
-    button:disabled{opacity:.5;cursor:not-allowed}
-    .primary{background:#f5c400;color:#111}
-    .secondary{background:#26364d;color:white}
-    .danger{background:#e5484d;color:white}
-    .success-btn{background:#159b68;color:white}
-    .hidden{display:none!important}
-    .profile{background:#0c1524;border:1px solid #29364b;padding:17px;border-radius:12px;margin-bottom:18px}
-    .profile-name{font-size:19px;font-weight:bold}
-    .profile-email{font-size:13px;color:#9ca9bd;margin-top:6px;word-break:break-all}
-    .status{display:flex;align-items:center;gap:9px;font-size:14px;margin-top:17px}
-    .dot{width:10px;height:10px;border-radius:50%;background:#788397}
-    .dot.online{background:#20cf82;box-shadow:0 0 10px #20cf82}
-    .message{margin-top:15px;padding:12px;border-radius:9px;font-size:13px;line-height:1.5;display:none;overflow-wrap:anywhere}
-    .error{background:#482329;color:#ffb8bd;display:block}
-    .success{background:#153d31;color:#9cf0c5;display:block}
-    .info{background:#1d3048;color:#b9d9ff;display:block}
-    .small{text-align:center;color:#8190a6;font-size:12px;margin-top:20px}
-    .sound-state{font-size:12px;color:#9ca9bd;text-align:center;margin-top:8px}
-    .task-card{border:1px solid #53647d;background:#101a2a;border-radius:15px;padding:17px;margin-top:14px}
-    .task-card.new-task{border:1px solid #f5c400;box-shadow:0 0 16px #f5c40025}
-    .task-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
-    .task-type{font-size:11px;font-weight:bold;letter-spacing:.5px;color:#f5c400}
-    .task-status{font-size:11px;padding:6px 9px;border-radius:20px;background:#26364d;color:#dce8fa}
-    .task-title{font-size:20px;font-weight:bold;margin:8px 0}
-    .task-detail{font-size:13px;color:#b8c3d4;line-height:1.7;overflow-wrap:anywhere}
-    .timer{font-size:14px;color:#ffcf60;margin:12px 0;font-weight:bold;text-align:center}
-    .timer.expired{color:#ff8c8c}
-    .script-box{margin-top:16px;padding:14px;background:#18263a;border-radius:10px}
-    .script-box ol{padding-left:20px;margin:10px 0 0}
-    .script-box li{font-size:13px;color:#d4deec;line-height:1.6;margin:7px 0}
-    .slide-wrap{margin-top:17px;padding:13px;background:#18263a;border-radius:12px}
-    .slide-label{text-align:center;font-size:13px;color:#f5c400;font-weight:bold;margin-bottom:12px}
-    input[type=range]{padding:0;height:38px;accent-color:#20cf82;cursor:grab}
-    .slide-hint{text-align:center;font-size:11px;color:#9ca9bd;margin-top:5px}
-    .empty{text-align:center;padding:25px 12px;color:#9ca9bd;font-size:14px;line-height:1.6}
-    .empty-icon{font-size:32px;margin-bottom:8px}
-    .task-actions{display:flex;gap:10px}
-    .task-actions button{flex:1}
-    .section-label{font-size:12px;color:#8190a6;letter-spacing:1px;margin:22px 0 10px}
-    .task-note{margin-top:15px}
-    .alert-indicator{display:none;text-align:center;color:#ffcf60;font-size:12px;font-weight:bold;margin:10px 0}
-    .alert-indicator.active{display:block;animation:alertPulse 1s infinite}
-    @keyframes alertPulse{50%{opacity:.35}}
-    @media(max-width:380px){body{padding:12px}.card{padding:17px}.task-actions{flex-direction:column;gap:0}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>BUYZO Customer Care</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:#0b1220;color:#fff;padding:20px}
+.container{width:100%;max-width:500px;margin:0 auto}
+.brand{text-align:center;margin:10px 0 25px}
+.logo{width:65px;height:65px;border-radius:20px;background:#f5c400;color:#111;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:0 auto 12px}
+h1{font-size:27px;margin:0}
+.subtitle{color:#9ca9bd;font-size:13px;margin-top:8px}
+.card{background:#151f30;border:1px solid #29364b;border-radius:18px;padding:22px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 18px}
+h3{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;color:#b8c3d4;margin:15px 0 7px}
+input,textarea{width:100%;padding:14px;border-radius:10px;border:1px solid #35445c;background:#0c1524;color:white;font-size:15px;outline:none}
+textarea{resize:vertical;min-height:75px}
+button{width:100%;padding:14px;border:0;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#f5c400;color:#111}
+.secondary{background:#26364d;color:white}
+.danger{background:#e5484d;color:white}
+.success-btn{background:#159b68;color:white}
+.hidden{display:none!important}
+.profile{background:#0c1524;border:1px solid #29364b;padding:17px;border-radius:12px;margin-bottom:18px}
+.profile-name{font-size:19px;font-weight:bold}
+.profile-email{font-size:13px;color:#9ca9bd;margin-top:6px;word-break:break-all}
+.status{display:flex;align-items:center;gap:9px;font-size:14px;margin-top:17px}
+.dot{width:10px;height:10px;border-radius:50%;background:#788397}
+.dot.online{background:#20cf82;box-shadow:0 0 10px #20cf82}
+.message{margin-top:15px;padding:12px;border-radius:9px;font-size:13px;line-height:1.5;display:none;overflow-wrap:anywhere}
+.error{background:#482329;color:#ffb8bd;display:block}
+.success{background:#153d31;color:#9cf0c5;display:block}
+.info{background:#1d3048;color:#b9d9ff;display:block}
+.small{text-align:center;color:#8190a6;font-size:12px;margin-top:20px}
+.sound-state{font-size:12px;color:#9ca9bd;text-align:center;margin-top:8px}
+.task-card{border:1px solid #53647d;background:#101a2a;border-radius:15px;padding:17px;margin-top:14px}
+.task-card.new-task{border:1px solid #f5c400;box-shadow:0 0 16px #f5c40025}
+.task-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.task-type{font-size:11px;font-weight:bold;letter-spacing:.5px;color:#f5c400}
+.task-status{font-size:11px;padding:6px 9px;border-radius:20px;background:#26364d;color:#dce8fa}
+.task-title{font-size:20px;font-weight:bold;margin:8px 0}
+.task-detail{font-size:13px;color:#b8c3d4;line-height:1.7;overflow-wrap:anywhere}
+.timer{font-size:14px;color:#ffcf60;margin:12px 0;font-weight:bold;text-align:center}
+.timer.expired{color:#ff8c8c}
+.script-box{margin-top:16px;padding:14px;background:#18263a;border-radius:10px}
+.script-box ol{padding-left:20px;margin:10px 0 0}
+.script-box li{font-size:13px;color:#d4deec;line-height:1.6;margin:7px 0}
+.slide-wrap{margin-top:17px;padding:13px;background:#18263a;border-radius:12px}
+.slide-label{text-align:center;font-size:13px;color:#f5c400;font-weight:bold;margin-bottom:12px}
+input[type=range]{padding:0;height:38px;accent-color:#20cf82;cursor:grab}
+.slide-hint{text-align:center;font-size:11px;color:#9ca9bd;margin-top:5px}
+.empty{text-align:center;padding:25px 12px;color:#9ca9bd;font-size:14px;line-height:1.6}
+.empty-icon{font-size:32px;margin-bottom:8px}
+.task-actions{display:flex;gap:10px}
+.task-actions button{flex:1}
+.section-label{font-size:12px;color:#8190a6;letter-spacing:1px;margin:22px 0 10px}
+.task-note{margin-top:15px}
+.alert-indicator{display:none;text-align:center;color:#ffcf60;font-size:12px;font-weight:bold;margin:10px 0}
+.alert-indicator.active{display:block;animation:alertPulse 1s infinite}
+@keyframes alertPulse{50%{opacity:.35}}
+
+/* ADMIN PRIVATE CHAT */
+#employeeAdminChat{margin:20px 0;background:#151f30;border:1px solid #35445c;border-radius:15px;overflow:hidden}
+.chat-head{padding:15px;background:#1b2a40;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chat-head strong{font-size:15px}
+.chat-unread{font-size:11px;color:#f5c400}
+.chat-messages{height:260px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.chat-empty{color:#9ca9bd;text-align:center;font-size:13px;padding:35px 8px}
+.chat-msg{max-width:88%;padding:10px 12px;border-radius:11px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-msg.admin{align-self:flex-start;background:#26364d;color:#fff}
+.chat-msg.employee{align-self:flex-end;background:#f5c400;color:#111}
+.chat-time{font-size:10px;opacity:.7;margin-top:5px;text-align:right}
+.chat-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #35445c}
+.chat-compose textarea{flex:1;min-width:0;min-height:44px;height:44px;resize:vertical;padding:11px;font-size:13px}
+.chat-compose button{width:78px;margin:0;padding:10px;background:#f5c400;color:#111}
+#employeeChatStatus{font-size:11px;color:#9ca9bd;padding:0 12px 10px;overflow-wrap:anywhere}
+@media(max-width:380px){body{padding:12px}.card{padding:17px}.task-actions{flex-direction:column;gap:0}}
+</style>
 </head>
 <body>
+
 <div class="container">
-  <div class="brand">
-    <div class="logo">B</div>
-    <h1>BUYZO</h1>
-    <div class="subtitle">CUSTOMER CARE EMPLOYEE PANEL</div>
-  </div>
+<div class="brand">
+<div class="logo">B</div>
+<h1>BUYZO</h1>
+<div class="subtitle">CUSTOMER CARE EMPLOYEE PANEL</div>
+</div>
 
-  <div class="card">
-    <div id="loginSection">
-      <h2>Employee Login</h2>
-      <form id="loginForm">
-        <label>Email Address</label>
-        <input id="email" type="email" placeholder="Enter your employee email" required autocomplete="username">
-        <label>Password</label>
-        <input id="password" type="password" placeholder="Enter password" required autocomplete="current-password">
-        <button class="primary" id="loginButton" type="submit">Login</button>
-      </form>
-      <div id="loginMessage" class="message"></div>
-    </div>
+<div class="card">
+<div id="loginSection">
+<h2>Employee Login</h2>
+<form id="loginForm">
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Enter your employee email" required autocomplete="username">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password" required autocomplete="current-password">
+<button class="primary" id="loginButton" type="submit">Login</button>
+</form>
+<div id="loginMessage" class="message"></div>
+</div>
 
-    <div id="dashboard" class="hidden">
-      <h2>Employee Dashboard</h2>
+<div id="dashboard" class="hidden">
+<h2>Employee Dashboard</h2>
 
-      <div class="profile">
-        <div class="profile-name" id="employeeName">Employee</div>
-        <div class="profile-email" id="employeeEmail"></div>
-        <div class="status">
-          <span class="dot" id="statusDot"></span>
-          <span id="statusText">Offline</span>
-        </div>
-      </div>
+<div class="profile">
+<div class="profile-name" id="employeeName">Employee</div>
+<div class="profile-email" id="employeeEmail"></div>
+<div class="status">
+<span class="dot" id="statusDot"></span>
+<span id="statusText">Offline</span>
+</div>
+</div>
 
-      <div id="dashboardMessage" class="message"></div>
+<div id="dashboardMessage" class="message"></div>
 
-      <button class="primary" id="onlineButton">Go Online</button>
-      <button class="secondary" id="offlineButton">Go Offline</button>
-      <button class="secondary" id="soundButton">Enable Sound</button>
-      <div class="sound-state" id="soundState">Sound is disabled</div>
+<button class="primary" id="onlineButton">Go Online</button>
+<button class="secondary" id="offlineButton">Go Offline</button>
+<button class="secondary" id="soundButton">Enable Sound</button>
+<div class="sound-state" id="soundState">Sound is disabled</div>
 
-      <div class="alert-indicator" id="alertIndicator">🔔 NEW TASK ALERT</div>
+<div class="alert-indicator" id="alertIndicator">🔔 NEW TASK ALERT</div>
 
-      <div class="section-label">MY TASK INBOX</div>
-      <div id="taskInbox">
-        <div class="empty">
-          <div class="empty-icon">📥</div>
-          Online হলে এখানে Assigned Task দেখা যাবে।
-        </div>
-      </div>
+<!-- ADMIN MESSAGES INBOX -->
+<section id="employeeAdminChat">
+<div class="chat-head">
+<strong>💬 ADMIN MESSAGES</strong>
+<span class="chat-unread" id="employeeChatUnread"></span>
+</div>
+<div class="chat-messages" id="employeeChatMessages">
+<div class="chat-empty">Admin Inbox loading...</div>
+</div>
+<div id="employeeChatStatus">Private conversation with BUYZO Admin</div>
+<form class="chat-compose" id="employeeChatForm">
+<textarea id="employeeChatInput" maxlength="2000" placeholder="Write a message to Admin..." required></textarea>
+<button id="employeeChatSend" type="submit">Send</button>
+</form>
+</section>
 
-      <button class="danger" id="logoutButton">Logout</button>
-      <div class="small">Keep this page open while you are Online.</div>
-    </div>
-  </div>
+<div class="section-label">MY TASK INBOX</div>
+<div id="taskInbox">
+<div class="empty">
+<div class="empty-icon">📥</div>
+Online হলে এখানে Assigned Task দেখা যাবে।
+</div>
+</div>
 
-  <div class="small">BUYZO • Shop Smart. Save More.</div>
+<button class="danger" id="logoutButton">Logout</button>
+<div class="small">Keep this page open while you are Online.</div>
+</div>
+</div>
+
+<div class="small">BUYZO • Shop Smart. Save More.</div>
 </div>
 
 <script type="module">
-  import { auth, BACKEND_URL } from "./firebase.js";
-
-  import {
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-  const $ = id => document.getElementById(id);
-
-  let currentStaff = null;
-  let heartbeatTimer = null;
-  let taskPollTimer = null;
-  let countdownTimer = null;
-  let alertLoopTimer = null;
-  let isOnline = false;
-  let soundEnabled = false;
-  let audioContext = null;
-  let busy = false;
-  let taskBusy = false;
-  let currentTask = null;
-  let lastAlertedTaskId = null;
-  let polling = false;
-
-  function showMessage(element, message, type = "info") {
-    element.textContent = message;
-    element.className = "message " + type;
-  }
-
-  function clearMessage(element) {
-    element.textContent = "";
-    element.className = "message";
-  }
-
-  async function apiRequest(path, options = {}) {
-    const user = auth.currentUser;
-    if (!user) throw new Error("Please login first.");
-
-    const token = await user.getIdToken();
-
-    const response = await fetch(BACKEND_URL + path, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token,
-        ...(options.headers || {})
-      }
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(data.message || "Request failed.");
-    }
-
-    return data;
-  }
-
-  function updatePresenceUI(online) {
-    isOnline = online;
-    $("statusDot").classList.toggle("online", online);
-    $("statusText").textContent = online ? "Online" : "Offline";
-    $("onlineButton").disabled = online;
-    $("offlineButton").disabled = !online;
-  }
-
-  function timestampMillis(value) {
-    if (!value) return 0;
-
-    if (typeof value === "number") return value;
-
-    if (typeof value.toMillis === "function") {
-      return value.toMillis();
-    }
-
-    if (value._seconds !== undefined) {
-      return value._seconds * 1000 +
-        Math.floor((value._nanoseconds || 0) / 1000000);
-    }
-
-    if (value.seconds !== undefined) {
-      return value.seconds * 1000 +
-        Math.floor((value.nanoseconds || 0) / 1000000);
-    }
-
-    const parsed = Date.parse(value);
-    return Number.isNaN(parsed) ? 0 : parsed;
-  }
-
-  async function verifyStaff() {
-    const result = await apiRequest("/api/customer-care/me");
-
-    if (!result || !result.employee || result.employee.active !== true) {
-      throw new Error("You are not an active BUYZO Customer Care employee.");
-    }
-
-    currentStaff = result.employee;
-
-    $("employeeName").textContent =
-      currentStaff.name || "Customer Care Employee";
-
-    $("employeeEmail").textContent =
-      currentStaff.email || auth.currentUser.email || "";
-
-    updatePresenceUI(currentStaff.availability === "online");
-
-    $("loginSection").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-
-    if (currentStaff.availability === "online") {
-      startHeartbeat();
-      startTaskPolling();
-    } else {
-      stopHeartbeat();
-      stopTaskPolling();
-    }
-
-    return true;
-  }
-
-  async function setAvailability(availability) {
-    if (busy) return;
-
-    busy = true;
-    $("onlineButton").disabled = true;
-    $("offlineButton").disabled = true;
-
-    try {
-      await apiRequest("/api/customer-care/presence", {
-        method: "PATCH",
-        body: JSON.stringify({ availability })
-      });
-
-      const online = availability === "online";
-      updatePresenceUI(online);
-
-      if (online) {
-        startHeartbeat();
-        startTaskPolling();
-
-        showMessage(
-          $("dashboardMessage"),
-          "You are Online. Waiting for assigned tasks.",
-          "success"
-        );
-      } else {
-        stopTaskAlert();
-        stopHeartbeat();
-        stopTaskPolling();
-
-        showMessage(
-          $("dashboardMessage"),
-          "You are now Offline.",
-          "info"
-        );
-
-        renderNoTask();
-      }
-    } catch (error) {
-      showMessage($("dashboardMessage"), error.message, "error");
-    } finally {
-      busy = false;
-      $("onlineButton").disabled = isOnline;
-      $("offlineButton").disabled = !isOnline;
-    }
-  }
-
-  function startHeartbeat() {
-    stopHeartbeat();
-
-    heartbeatTimer = setInterval(async () => {
-      if (!auth.currentUser || !isOnline) {
-        stopHeartbeat();
-        return;
-      }
-
-      try {
-        await apiRequest("/api/customer-care/heartbeat", {
-          method: "POST",
-          body: JSON.stringify({})
-        });
-      } catch (error) {
-        console.error("Heartbeat failed:", error);
-      }
-    }, 30000);
-  }
-
-  function stopHeartbeat() {
-    if (heartbeatTimer) {
-      clearInterval(heartbeatTimer);
-      heartbeatTimer = null;
-    }
-  }
-
-  function startTaskPolling() {
-    stopTaskPolling();
-
-    pollCurrentTask();
-
-    taskPollTimer = setInterval(() => {
-      pollCurrentTask();
-    }, 4000);
-  }
-
-  function stopTaskPolling() {
-    if (taskPollTimer) {
-      clearInterval(taskPollTimer);
-      taskPollTimer = null;
-    }
-
-    if (countdownTimer) {
-      clearInterval(countdownTimer);
-      countdownTimer = null;
-    }
-
-    stopTaskAlert();
-    polling = false;
-  }
-
-  async function pollCurrentTask() {
-    if (!auth.currentUser || !isOnline || polling || taskBusy) return;
-
-    polling = true;
-
-    try {
-      const result = await apiRequest("/api/customer-care/tasks/current");
-
-      if (!result.success || !result.task) {
-        currentTask = null;
-        lastAlertedTaskId = null;
-        stopTaskAlert();
-        renderNoTask();
-        return;
-      }
-
-      const task = result.task;
-
-      if (task.assignedEmployeeUid !== auth.currentUser.uid) {
-        currentTask = null;
-        lastAlertedTaskId = null;
-        stopTaskAlert();
-        renderNoTask();
-        return;
-      }
-
-      if (currentTask && currentTask.id !== task.id) {
-        stopTaskAlert();
-        lastAlertedTaskId = null;
-      }
-
-      currentTask = task;
-
-      if (task.status === "offered") {
-        if (lastAlertedTaskId !== task.id) {
-          lastAlertedTaskId = task.id;
-        }
-
-        if (soundEnabled) {
-          startTaskAlert();
-        }
-      } else {
-        stopTaskAlert();
-      }
-
-      renderTask(task);
-
-    } catch (error) {
-      console.error("Task polling failed:", error);
-
-      if (
-        error.message &&
-        !error.message.toLowerCase().includes("failed to fetch")
-      ) {
-        showMessage($("dashboardMessage"), error.message, "error");
-      }
-    } finally {
-      polling = false;
-    }
-  }
-
-  function renderNoTask() {
-    currentTask = null;
-    stopTaskAlert();
-
-    if (countdownTimer) {
-      clearInterval(countdownTimer);
-      countdownTimer = null;
-    }
-
-    $("taskInbox").innerHTML = `
-      <div class="empty">
-        <div class="empty-icon">📥</div>
-        ${isOnline
-          ? "No assigned task right now. Waiting for new tasks..."
-          : "Go Online to receive assigned tasks."}
-      </div>
-    `;
-  }
-
-  function escapeHTML(value) {
-    return String(value || "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
-  }
-
-  function renderTask(task) {
-    if (countdownTimer) {
-      clearInterval(countdownTimer);
-      countdownTimer = null;
-    }
-
-    const isOffered = task.status === "offered";
-    const isAccepted = task.status === "accepted";
-    const isInProgress = task.status === "in_progress";
-
-    const statusLabel = {
-      offered: "NEW TASK",
-      accepted: "ACCEPTED",
-      in_progress: "IN PROGRESS"
-    }[task.status] || task.status.toUpperCase();
-
-    const script = Array.isArray(task.script)
-      ? task.script
-      : [];
-
-    const scriptHTML = script.length
-      ? `<div class="script-box">
-           <h3>📋 Speaking Script</h3>
-           <ol>${script.map(step =>
-             `<li>${escapeHTML(step)}</li>`
-           ).join("")}</ol>
-         </div>`
-      : "";
-
-    let actionHTML = "";
-
-    if (isOffered) {
-      actionHTML = `
-        <div class="timer" id="offerTimer">Offer expires soon...</div>
-
-        <div class="slide-wrap">
-          <div class="slide-label" id="slideLabel">
-            ⇢ SLIDE TO ACCEPT TASK
-          </div>
-          <input
-            type="range"
-            id="acceptSlider"
-            min="0"
-            max="100"
-            value="0"
-            aria-label="Slide to accept task"
-          >
-          <div class="slide-hint">আঙুল দিয়ে ডানদিকে সম্পূর্ণ Slide করো</div>
-        </div>
-
-        <button class="success-btn" id="acceptTaskButton">
-          ✓ ACCEPT TASK
-        </button>
-
-        <button class="danger" id="declineTaskButton">
-          Decline Task
-        </button>
-      `;
-    } else if (isAccepted) {
-      actionHTML = `
-        <button class="success-btn" id="startTaskButton">
-          Start Task
-        </button>
-      `;
-    } else if (isInProgress) {
-      actionHTML = `
-        <div class="task-note">
-          <label for="taskResultNote">Work Note (Optional)</label>
-          <textarea id="taskResultNote" maxlength="1000"
-            placeholder="Write the result or important notes..."></textarea>
-        </div>
-        <button class="success-btn" id="completeTaskButton">
-          Complete Task
-        </button>
-      `;
-    }
-
-    $("taskInbox").innerHTML = `
-      <div class="task-card ${isOffered ? "new-task" : ""}">
-        <div class="task-top">
-          <span class="task-type">BUYZO ASSIGNED TASK</span>
-          <span class="task-status">${escapeHTML(statusLabel)}</span>
-        </div>
-
-        <div class="task-title">${escapeHTML(task.title || "Customer Care Task")}</div>
-
-        <div class="task-detail">
-          ${task.customerName
-            ? `<div><strong>Customer:</strong> ${escapeHTML(task.customerName)}</div>`
-            : ""}
-          ${task.orderId
-            ? `<div><strong>Order ID:</strong> ${escapeHTML(task.orderId)}</div>`
-            : ""}
-          ${task.details
-            ? `<div><strong>Details:</strong> ${escapeHTML(task.details)}</div>`
-            : ""}
-        </div>
-
-        ${scriptHTML}
-        ${actionHTML}
-      </div>
-    `;
-
-    if (isOffered) {
-      setupAcceptSlider(task.id);
-      setupAcceptButton(task.id);
-      setupDeclineButton(task.id);
-      startOfferCountdown(task);
-    }
-
-    if (isAccepted) {
-      $("startTaskButton").addEventListener("click", () => {
-        performTaskAction(task.id, "start");
-      });
-    }
-
-    if (isInProgress) {
-      $("completeTaskButton").addEventListener("click", () => {
-        const resultNote = $("taskResultNote").value.trim();
-
-        performTaskAction(task.id, "complete", {
-          resultNote
-        });
-      });
-    }
-  }
-
-  function startOfferCountdown(task) {
-    const expiresAt = timestampMillis(task.offerExpiresAt);
-
-    const update = () => {
-      const timer = $("offerTimer");
-      if (!timer) return;
-
-      if (!expiresAt) {
-        timer.textContent = "Accept this task before it expires.";
-        return;
-      }
-
-      const remaining = Math.max(
-        0,
-        Math.ceil((expiresAt - Date.now()) / 1000)
-      );
-
-      timer.textContent = remaining > 0
-        ? `⏱ Accept within ${remaining} seconds`
-        : "Offer expired. Waiting for reassignment...";
-
-      timer.classList.toggle("expired", remaining === 0);
-
-      if (remaining === 0) {
-        stopTaskAlert();
-      }
-    };
-
-    update();
-    countdownTimer = setInterval(update, 1000);
-  }
-
-  function setupAcceptSlider(taskId) {
-    const slider = $("acceptSlider");
-    const label = $("slideLabel");
-
-    if (!slider) return;
-
-    let completed = false;
-
-    slider.addEventListener("input", async () => {
-      if (completed) return;
-
-      if (Number(slider.value) >= 95) {
-        completed = true;
-        slider.disabled = true;
-        label.textContent = "Accepting Task...";
-
-        await performTaskAction(taskId, "accept");
-      }
-    });
-
-    slider.addEventListener("change", () => {
-      if (!completed && Number(slider.value) < 95) {
-        slider.value = 0;
-      }
-    });
-  }
-
-  function setupAcceptButton(taskId) {
-    const button = $("acceptTaskButton");
-    if (!button) return;
-
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      button.textContent = "Accepting...";
-      await performTaskAction(taskId, "accept");
-    });
-  }
-
-  function setupDeclineButton(taskId) {
-    const button = $("declineTaskButton");
-
-    button.addEventListener("click", async () => {
-      if (!confirm("Are you sure you want to decline this task?")) {
-        return;
-      }
-
-      await performTaskAction(taskId, "decline");
-    });
-  }
-
-  async function performTaskAction(taskId, action, extra = {}) {
-    if (taskBusy) return;
-
-    taskBusy = true;
-
-    if (action === "accept" || action === "decline") {
-      stopTaskAlert();
-    }
-
-    try {
-      await apiRequest(
-        `/api/customer-care/tasks/${encodeURIComponent(taskId)}/${action}`,
-        {
-          method: "POST",
-          body: JSON.stringify(extra)
-        }
-      );
-
-      if (action === "accept") {
-        showMessage(
-          $("dashboardMessage"),
-          "Task accepted successfully.",
-          "success"
-        );
-      } else if (action === "decline") {
-        showMessage(
-          $("dashboardMessage"),
-          "Task declined.",
-          "info"
-        );
-        lastAlertedTaskId = null;
-      } else if (action === "start") {
-        showMessage(
-          $("dashboardMessage"),
-          "Task started. Follow the speaking script.",
-          "success"
-        );
-      } else if (action === "complete") {
-        showMessage(
-          $("dashboardMessage"),
-          "Task completed successfully.",
-          "success"
-        );
-        lastAlertedTaskId = null;
-      }
-
-      await pollCurrentTask();
-
-    } catch (error) {
-      showMessage(
-        $("dashboardMessage"),
-        error.message || "Task action failed.",
-        "error"
-      );
-
-      await pollCurrentTask();
-
-    } finally {
-      taskBusy = false;
-    }
-  }
-
-  async function enableSound() {
-    try {
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-      if (!AudioContextClass) {
-        throw new Error("This browser does not support audio.");
-      }
-
-      if (!audioContext) {
-        audioContext = new AudioContextClass();
-      }
-
-      if (audioContext.state === "suspended") {
-        await audioContext.resume();
-      }
-
-      soundEnabled = true;
-
-      $("soundButton").textContent = "Turn Sound Off";
-      $("soundState").textContent = "Sound is enabled";
-      $("soundState").style.color = "#20cf82";
-
-      playTone(880, 0.15, 0.07);
-
-      if (currentTask && currentTask.status === "offered") {
-        startTaskAlert();
-      }
-
-    } catch (error) {
-      $("soundState").textContent = error.message;
-    }
-  }
-
-  function playTone(frequency, duration, volume = 0.1, type = "square") {
-    if (!soundEnabled || !audioContext) return;
-
-    try {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-
-      oscillator.type = type;
-      oscillator.frequency.setValueAtTime(
-        frequency,
-        audioContext.currentTime
-      );
-
-      gain.gain.setValueAtTime(
-        0.001,
-        audioContext.currentTime
-      );
-
-      gain.gain.linearRampToValueAtTime(
-        volume,
-        audioContext.currentTime + 0.015
-      );
-
-      gain.gain.setValueAtTime(
-        volume,
-        audioContext.currentTime + duration * 0.65
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        audioContext.currentTime + duration
-      );
-
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
-
-      oscillator.start();
-      oscillator.stop(audioContext.currentTime + duration + 0.02);
-    } catch (error) {
-      console.error("Audio error:", error);
-    }
-  }
-
-  function playAlertPattern() {
-    if (!soundEnabled || !audioContext) return;
-
-    if (audioContext.state === "suspended") {
-      audioContext.resume().catch(() => {});
-    }
-
-    playTone(1180, 0.30, 0.18);
-    setTimeout(() => playTone(920, 0.30, 0.18), 380);
-    setTimeout(() => playTone(1180, 0.30, 0.18), 760);
-  }
-
-  function startTaskAlert() {
-    if (!soundEnabled || !audioContext || alertLoopTimer) return;
-
-    $("alertIndicator").classList.add("active");
-
-    playAlertPattern();
-
-    alertLoopTimer = setInterval(() => {
-      if (
-        !soundEnabled ||
-        !currentTask ||
-        currentTask.status !== "offered" ||
-        !isOnline
-      ) {
-        stopTaskAlert();
-        return;
-      }
-
-      playAlertPattern();
-    }, 1600);
-  }
-
-  function stopTaskAlert() {
-    if (alertLoopTimer) {
-      clearInterval(alertLoopTimer);
-      alertLoopTimer = null;
-    }
-
-    $("alertIndicator").classList.remove("active");
-  }
-
-  function stopSound() {
-    soundEnabled = false;
-    stopTaskAlert();
-
-    $("soundButton").textContent = "Enable Sound";
-    $("soundState").textContent = "Sound is disabled";
-    $("soundState").style.color = "#9ca9bd";
-  }
-
-  async function goOfflineBestEffort() {
-    if (!auth.currentUser || !isOnline) return;
-
-    try {
-      await apiRequest("/api/customer-care/presence", {
-        method: "PATCH",
-        body: JSON.stringify({ availability: "offline" })
-      });
-    } catch (error) {
-      console.error("Could not update Offline status:", error);
-    }
-
-    updatePresenceUI(false);
-    stopTaskAlert();
-    stopHeartbeat();
-    stopTaskPolling();
-  }
-
-  $("loginForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (busy) return;
-
-    busy = true;
-    $("loginButton").disabled = true;
-    clearMessage($("loginMessage"));
-
-    try {
-      const email = $("email").value.trim();
-      const password = $("password").value;
-
-      await signInWithEmailAndPassword(auth, email, password);
-      await verifyStaff();
-
-    } catch (error) {
-      await signOut(auth).catch(() => {});
-      currentStaff = null;
-
-      showMessage(
-        $("loginMessage"),
-        error.message || "Login failed.",
-        "error"
-      );
-
-      $("loginSection").classList.remove("hidden");
-      $("dashboard").classList.add("hidden");
-
-    } finally {
-      busy = false;
-      $("loginButton").disabled = false;
-    }
-  });
-
-  $("onlineButton").addEventListener("click", () => {
-    setAvailability("online");
-  });
-
-  $("offlineButton").addEventListener("click", () => {
-    setAvailability("offline");
-  });
-
-  $("soundButton").addEventListener("click", async () => {
-    if (soundEnabled) {
-      stopSound();
-    } else {
-      await enableSound();
-    }
-  });
-
-  $("logoutButton").addEventListener("click", async () => {
-    await goOfflineBestEffort();
-
-    stopHeartbeat();
-    stopTaskPolling();
-    stopSound();
-
-    currentStaff = null;
-    currentTask = null;
-    lastAlertedTaskId = null;
-
-    await signOut(auth);
-
-    $("dashboard").classList.add("hidden");
-    $("loginSection").classList.remove("hidden");
-    $("password").value = "";
-
-    clearMessage($("loginMessage"));
-    clearMessage($("dashboardMessage"));
-  });
-
-  document.addEventListener("visibilitychange", async () => {
-    if (
-      document.visibilityState === "visible" &&
-      auth.currentUser &&
-      isOnline
-    ) {
-      try {
-        await apiRequest("/api/customer-care/heartbeat", {
-          method: "POST",
-          body: JSON.stringify({})
-        });
-
-        pollCurrentTask();
-
-      } catch (error) {
-        console.error("Heartbeat refresh failed:", error);
-      }
-    }
-  });
-
-  onAuthStateChanged(auth, async user => {
-    if (!user) {
-      stopHeartbeat();
-      stopTaskPolling();
-      stopTaskAlert();
-
-      currentStaff = null;
-      currentTask = null;
-
-      updatePresenceUI(false);
-
-      $("dashboard").classList.add("hidden");
-      $("loginSection").classList.remove("hidden");
-      return;
-    }
-
-    try {
-      await verifyStaff();
-
-    } catch (error) {
-      await signOut(auth).catch(() => {});
-
-      showMessage(
-        $("loginMessage"),
-        error.message,
-        "error"
-      );
-
-      $("dashboard").classList.add("hidden");
-      $("loginSection").classList.remove("hidden");
-    }
-  });
+import {auth,BACKEND_URL} from "./firebase.js";
+import {
+signInWithEmailAndPassword,
+signOut,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const $=id=>document.getElementById(id);
+
+let currentStaff=null;
+let heartbeatTimer=null;
+let taskPollTimer=null;
+let countdownTimer=null;
+let alertLoopTimer=null;
+let isOnline=false;
+let soundEnabled=false;
+let audioContext=null;
+let busy=false;
+let taskBusy=false;
+let currentTask=null;
+let lastAlertedTaskId=null;
+let polling=false;
+
+let chatPollTimer=null;
+let chatLoading=false;
+let chatSending=false;
+let chatFirstLoad=true;
+let lastChatMessageId="";
+
+function showMessage(element,message,type="info"){
+element.textContent=message;
+element.className="message "+type;
+}
+
+function clearMessage(element){
+element.textContent="";
+element.className="message";
+}
+
+async function apiRequest(path,options={}){
+const user=auth.currentUser;
+if(!user)throw new Error("Please login first.");
+const token=await user.getIdToken();
+const response=await fetch(BACKEND_URL+path,{
+...options,
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token,
+...(options.headers||{})
+}
+});
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.message||"Request failed.");
+return data;
+}
+
+function updatePresenceUI(online){
+isOnline=online;
+$("statusDot").classList.toggle("online",online);
+$("statusText").textContent=online?"Online":"Offline";
+$("onlineButton").disabled=online;
+$("offlineButton").disabled=!online;
+}
+
+function timestampMillis(value){
+if(!value)return 0;
+if(typeof value==="number")return value;
+if(typeof value.toMillis==="function")return value.toMillis();
+if(value._seconds!==undefined)return value._seconds*1000+Math.floor((value._nanoseconds||0)/1000000);
+if(value.seconds!==undefined)return value.seconds*1000+Math.floor((value.nanoseconds||0)/1000000);
+const parsed=Date.parse(value);
+return Number.isNaN(parsed)?0:parsed;
+}
+
+async function verifyStaff(){
+const result=await apiRequest("/api/customer-care/me");
+if(!result||!result.employee||result.employee.active!==true){
+throw new Error("You are not an active BUYZO Customer Care employee.");
+}
+currentStaff=result.employee;
+$("employeeName").textContent=currentStaff.name||"Customer Care Employee";
+$("employeeEmail").textContent=currentStaff.email||auth.currentUser.email||"";
+updatePresenceUI(currentStaff.availability==="online");
+$("loginSection").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+startChatPolling();
+if(currentStaff.availability==="online"){
+startHeartbeat();
+startTaskPolling();
+}else{
+stopHeartbeat();
+stopTaskPolling();
+}
+return true;
+}
+
+async function setAvailability(availability){
+if(busy)return;
+busy=true;
+$("onlineButton").disabled=true;
+$("offlineButton").disabled=true;
+try{
+await apiRequest("/api/customer-care/presence",{
+method:"PATCH",
+body:JSON.stringify({availability})
+});
+const online=availability==="online";
+updatePresenceUI(online);
+if(online){
+startHeartbeat();
+startTaskPolling();
+showMessage($("dashboardMessage"),"You are Online. Waiting for assigned tasks.","success");
+}else{
+stopTaskAlert();
+stopHeartbeat();
+stopTaskPolling();
+showMessage($("dashboardMessage"),"You are now Offline.","info");
+renderNoTask();
+}
+}catch(error){
+showMessage($("dashboardMessage"),error.message,"error");
+}finally{
+busy=false;
+$("onlineButton").disabled=isOnline;
+$("offlineButton").disabled=!isOnline;
+}
+}
+
+function startHeartbeat(){
+stopHeartbeat();
+heartbeatTimer=setInterval(async()=>{
+if(!auth.currentUser||!isOnline){stopHeartbeat();return;}
+try{
+await apiRequest("/api/customer-care/heartbeat",{method:"POST",body:JSON.stringify({})});
+}catch(error){console.error("Heartbeat failed:",error);}
+},30000);
+}
+
+function stopHeartbeat(){
+if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null;}
+}
+
+function startTaskPolling(){
+stopTaskPolling();
+pollCurrentTask();
+taskPollTimer=setInterval(()=>pollCurrentTask(),4000);
+}
+
+function stopTaskPolling(){
+if(taskPollTimer){clearInterval(taskPollTimer);taskPollTimer=null;}
+if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
+stopTaskAlert();
+polling=false;
+}
+
+async function pollCurrentTask(){
+if(!auth.currentUser||!isOnline||polling||taskBusy)return;
+polling=true;
+try{
+const result=await apiRequest("/api/customer-care/tasks/current");
+if(!result.success||!result.task){
+currentTask=null;
+lastAlertedTaskId=null;
+stopTaskAlert();
+renderNoTask();
+return;
+}
+const task=result.task;
+if(task.assignedEmployeeUid!==auth.currentUser.uid){
+currentTask=null;
+lastAlertedTaskId=null;
+stopTaskAlert();
+renderNoTask();
+return;
+}
+if(currentTask&&currentTask.id!==task.id){
+stopTaskAlert();
+lastAlertedTaskId=null;
+}
+currentTask=task;
+if(task.status==="offered"){
+if(lastAlertedTaskId!==task.id)lastAlertedTaskId=task.id;
+if(soundEnabled)startTaskAlert();
+}else{
+stopTaskAlert();
+}
+renderTask(task);
+}catch(error){
+console.error("Task polling failed:",error);
+if(error.message&&!error.message.toLowerCase().includes("failed to fetch")){
+showMessage($("dashboardMessage"),error.message,"error");
+}
+}finally{
+polling=false;
+}
+}
+
+function renderNoTask(){
+currentTask=null;
+stopTaskAlert();
+if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
+$("taskInbox").innerHTML=`
+<div class="empty">
+<div class="empty-icon">📥</div>
+${isOnline?"No assigned task right now. Waiting for new tasks...":"Go Online to receive assigned tasks."}
+</div>`;
+}
+
+function escapeHTML(value){
+return String(value||"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[char]);
+}
+
+function renderTask(task){
+if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
+const isOffered=task.status==="offered";
+const isAccepted=task.status==="accepted";
+const isInProgress=task.status==="in_progress";
+const statusLabel={
+offered:"NEW TASK",
+accepted:"ACCEPTED",
+in_progress:"IN PROGRESS"
+}[task.status]||task.status.toUpperCase();
+const script=Array.isArray(task.script)?task.script:[];
+const scriptHTML=script.length?`
+<div class="script-box">
+<h3>📋 Speaking Script</h3>
+<ol>${script.map(step=>`<li>${escapeHTML(step)}</li>`).join("")}</ol>
+</div>`:"";
+let actionHTML="";
+if(isOffered){
+actionHTML=`
+<div class="timer" id="offerTimer">Offer expires soon...</div>
+<div class="slide-wrap">
+<div class="slide-label" id="slideLabel">⇢ SLIDE TO ACCEPT TASK</div>
+<input type="range" id="acceptSlider" min="0" max="100" value="0" aria-label="Slide to accept task">
+<div class="slide-hint">আঙুল দিয়ে ডানদিকে সম্পূর্ণ Slide করো</div>
+</div>
+<button class="success-btn" id="acceptTaskButton">✓ ACCEPT TASK</button>
+<button class="danger" id="declineTaskButton">Decline Task</button>`;
+}else if(isAccepted){
+actionHTML=`<button class="success-btn" id="startTaskButton">Start Task</button>`;
+}else if(isInProgress){
+actionHTML=`
+<div class="task-note">
+<label for="taskResultNote">Work Note (Optional)</label>
+<textarea id="taskResultNote" maxlength="1000" placeholder="Write the result or important notes..."></textarea>
+</div>
+<button class="success-btn" id="completeTaskButton">Complete Task</button>`;
+}
+$("taskInbox").innerHTML=`
+<div class="task-card ${isOffered?"new-task":""}">
+<div class="task-top">
+<span class="task-type">BUYZO ASSIGNED TASK</span>
+<span class="task-status">${escapeHTML(statusLabel)}</span>
+</div>
+<div class="task-title">${escapeHTML(task.title||"Customer Care Task")}</div>
+<div class="task-detail">
+${task.customerName?`<div><strong>Customer:</strong> ${escapeHTML(task.customerName)}</div>`:""}
+${task.orderId?`<div><strong>Order ID:</strong> ${escapeHTML(task.orderId)}</div>`:""}
+${task.details?`<div><strong>Details:</strong> ${escapeHTML(task.details)}</div>`:""}
+</div>
+${scriptHTML}
+${actionHTML}
+</div>`;
+if(isOffered){
+setupAcceptSlider(task.id);
+setupAcceptButton(task.id);
+setupDeclineButton(task.id);
+startOfferCountdown(task);
+}
+if(isAccepted){
+$("startTaskButton").addEventListener("click",()=>performTaskAction(task.id,"start"));
+}
+if(isInProgress){
+$("completeTaskButton").addEventListener("click",()=>{
+const resultNote=$("taskResultNote").value.trim();
+performTaskAction(task.id,"complete",{resultNote});
+});
+}
+}
+
+function startOfferCountdown(task){
+const expiresAt=timestampMillis(task.offerExpiresAt);
+const update=()=>{
+const timer=$("offerTimer");
+if(!timer)return;
+if(!expiresAt){timer.textContent="Accept this task before it expires.";return;}
+const remaining=Math.max(0,Math.ceil((expiresAt-Date.now())/1000));
+timer.textContent=remaining>0?`⏱ Accept within ${remaining} seconds`:"Offer expired. Waiting for reassignment...";
+timer.classList.toggle("expired",remaining===0);
+if(remaining===0)stopTaskAlert();
+};
+update();
+countdownTimer=setInterval(update,1000);
+}
+
+function setupAcceptSlider(taskId){
+const slider=$("acceptSlider");
+const label=$("slideLabel");
+if(!slider)return;
+let completed=false;
+slider.addEventListener("input",async()=>{
+if(completed)return;
+if(Number(slider.value)>=95){
+completed=true;
+slider.disabled=true;
+label.textContent="Accepting Task...";
+await performTaskAction(taskId,"accept");
+}
+});
+slider.addEventListener("change",()=>{
+if(!completed&&Number(slider.value)<95)slider.value=0;
+});
+}
+
+function setupAcceptButton(taskId){
+const button=$("acceptTaskButton");
+if(!button)return;
+button.addEventListener("click",async()=>{
+button.disabled=true;
+button.textContent="Accepting...";
+await performTaskAction(taskId,"accept");
+});
+}
+
+function setupDeclineButton(taskId){
+const button=$("declineTaskButton");
+button.addEventListener("click",async()=>{
+if(!confirm("Are you sure you want to decline this task?"))return;
+await performTaskAction(taskId,"decline");
+});
+}
+
+async function performTaskAction(taskId,action,extra={}){
+if(taskBusy)return;
+taskBusy=true;
+if(action==="accept"||action==="decline")stopTaskAlert();
+try{
+await apiRequest(`/api/customer-care/tasks/${encodeURIComponent(taskId)}/${action}`,{
+method:"POST",
+body:JSON.stringify(extra)
+});
+if(action==="accept"){
+showMessage($("dashboardMessage"),"Task accepted successfully.","success");
+}else if(action==="decline"){
+showMessage($("dashboardMessage"),"Task declined.","info");
+lastAlertedTaskId=null;
+}else if(action==="start"){
+showMessage($("dashboardMessage"),"Task started. Follow the speaking script.","success");
+}else if(action==="complete"){
+showMessage($("dashboardMessage"),"Task completed successfully.","success");
+lastAlertedTaskId=null;
+}
+await pollCurrentTask();
+}catch(error){
+showMessage($("dashboardMessage"),error.message||"Task action failed.","error");
+await pollCurrentTask();
+}finally{
+taskBusy=false;
+}
+}
+
+async function enableSound(){
+try{
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+if(!AudioContextClass)throw new Error("This browser does not support audio.");
+if(!audioContext)audioContext=new AudioContextClass();
+if(audioContext.state==="suspended")await audioContext.resume();
+soundEnabled=true;
+$("soundButton").textContent="Turn Sound Off";
+$("soundState").textContent="Sound is enabled";
+$("soundState").style.color="#20cf82";
+playTone(880,0.15,0.07);
+if(currentTask&&currentTask.status==="offered")startTaskAlert();
+}catch(error){
+$("soundState").textContent=error.message;
+}
+}
+
+function playTone(frequency,duration,volume=0.1,type="square"){
+if(!soundEnabled||!audioContext)return;
+try{
+const oscillator=audioContext.createOscillator();
+const gain=audioContext.createGain();
+oscillator.type=type;
+oscillator.frequency.setValueAtTime(frequency,audioContext.currentTime);
+gain.gain.setValueAtTime(0.001,audioContext.currentTime);
+gain.gain.linearRampToValueAtTime(volume,audioContext.currentTime+0.015);
+gain.gain.setValueAtTime(volume,audioContext.currentTime+duration*0.65);
+gain.gain.exponentialRampToValueAtTime(0.001,audioContext.currentTime+duration);
+oscillator.connect(gain);
+gain.connect(audioContext.destination);
+oscillator.start();
+oscillator.stop(audioContext.currentTime+duration+0.02);
+}catch(error){console.error("Audio error:",error);}
+}
+
+function playAlertPattern(){
+if(!soundEnabled||!audioContext)return;
+if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+playTone(1180,0.30,0.18);
+setTimeout(()=>playTone(920,0.30,0.18),380);
+setTimeout(()=>playTone(1180,0.30,0.18),760);
+}
+
+function startTaskAlert(){
+if(!soundEnabled||!audioContext||alertLoopTimer)return;
+$("alertIndicator").classList.add("active");
+playAlertPattern();
+alertLoopTimer=setInterval(()=>{
+if(!soundEnabled||!currentTask||currentTask.status!=="offered"||!isOnline){
+stopTaskAlert();
+return;
+}
+playAlertPattern();
+},1600);
+}
+
+function stopTaskAlert(){
+if(alertLoopTimer){clearInterval(alertLoopTimer);alertLoopTimer=null;}
+$("alertIndicator").classList.remove("active");
+}
+
+function stopSound(){
+soundEnabled=false;
+stopTaskAlert();
+$("soundButton").textContent="Enable Sound";
+$("soundState").textContent="Sound is disabled";
+$("soundState").style.color="#9ca9bd";
+}
+
+async function goOfflineBestEffort(){
+if(!auth.currentUser||!isOnline)return;
+try{
+await apiRequest("/api/customer-care/presence",{
+method:"PATCH",
+body:JSON.stringify({availability:"offline"})
+});
+}catch(error){console.error("Could not update Offline status:",error);}
+updatePresenceUI(false);
+stopTaskAlert();
+stopHeartbeat();
+stopTaskPolling();
+}
+
+/* EMPLOYEE ADMIN CHAT */
+
+function chatDate(value){
+if(!value)return "";
+let date=null;
+if(typeof value.toDate==="function")date=value.toDate();
+else if(value._seconds!==undefined)date=new Date(value._seconds*1000);
+else if(value.seconds!==undefined)date=new Date(value.seconds*1000);
+else if(typeof value==="string")date=new Date(value);
+if(!date||Number.isNaN(date.getTime()))return "";
+return date.toLocaleString([],{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+
+async function loadChatMessages(showError=false){
+if(!auth.currentUser||chatLoading)return;
+chatLoading=true;
+try{
+const data=await apiRequest("/api/customer-care/chat/messages");
+const messages=Array.isArray(data.messages)?data.messages:[];
+const newest=messages.length?messages[messages.length-1]:null;
+
+if(!chatFirstLoad&&newest&&newest.id!==lastChatMessageId&&newest.senderRole==="admin"){
+$("employeeChatUnread").textContent="NEW MESSAGE";
+}else if(newest&&newest.senderRole==="employee"){
+$("employeeChatUnread").textContent="";
+}
+if(newest)lastChatMessageId=newest.id;
+chatFirstLoad=false;
+
+$("employeeChatMessages").innerHTML=messages.length
+?messages.map(message=>`
+<div class="chat-msg ${message.senderRole==="employee"?"employee":"admin"}">
+${escapeHTML(message.text)}
+<div class="chat-time">${message.senderRole==="employee"?"You":"Admin"} · ${escapeHTML(chatDate(message.createdAt))}</div>
+</div>`).join("")
+:`<div class="chat-empty">এখনও কোনো মেসেজ নেই। Admin-কে প্রথম মেসেজ পাঠাতে পারো।</div>`;
+
+$("employeeChatMessages").scrollTop=$("employeeChatMessages").scrollHeight;
+$("employeeChatStatus").textContent="Private conversation · Auto refresh every 5 seconds";
+}catch(error){
+if(showError)$("employeeChatStatus").textContent="Inbox error: "+error.message;
+}finally{
+chatLoading=false;
+}
+}
+
+async function sendChatMessage(event){
+event.preventDefault();
+const message=$("employeeChatInput").value.trim();
+if(!message||chatSending)return;
+chatSending=true;
+$("employeeChatSend").disabled=true;
+$("employeeChatSend").textContent="...";
+try{
+await apiRequest("/api/customer-care/chat/messages",{
+method:"POST",
+body:JSON.stringify({text:message})
+});
+$("employeeChatInput").value="";
+$("employeeChatUnread").textContent="";
+await loadChatMessages(true);
+}catch(error){
+$("employeeChatStatus").textContent="Message failed: "+error.message;
+}finally{
+chatSending=false;
+$("employeeChatSend").disabled=false;
+$("employeeChatSend").textContent="Send";
+}
+}
+
+function startChatPolling(){
+stopChatPolling();
+chatFirstLoad=true;
+lastChatMessageId="";
+loadChatMessages(true);
+chatPollTimer=setInterval(()=>loadChatMessages(false),5000);
+}
+
+function stopChatPolling(){
+if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null;}
+chatLoading=false;
+}
+
+$("employeeChatForm").addEventListener("submit",sendChatMessage);
+
+$("loginForm").addEventListener("submit",async event=>{
+event.preventDefault();
+if(busy)return;
+busy=true;
+$("loginButton").disabled=true;
+clearMessage($("loginMessage"));
+try{
+const email=$("email").value.trim();
+const password=$("password").value;
+await signInWithEmailAndPassword(auth,email,password);
+await verifyStaff();
+}catch(error){
+await signOut(auth).catch(()=>{});
+currentStaff=null;
+showMessage($("loginMessage"),error.message||"Login failed.","error");
+$("loginSection").classList.remove("hidden");
+$("dashboard").classList.add("hidden");
+}finally{
+busy=false;
+$("loginButton").disabled=false;
+}
+});
+
+$("onlineButton").addEventListener("click",()=>setAvailability("online"));
+$("offlineButton").addEventListener("click",()=>setAvailability("offline"));
+
+$("soundButton").addEventListener("click",async()=>{
+if(soundEnabled)stopSound();
+else await enableSound();
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+await goOfflineBestEffort();
+stopHeartbeat();
+stopTaskPolling();
+stopChatPolling();
+stopSound();
+currentStaff=null;
+currentTask=null;
+lastAlertedTaskId=null;
+await signOut(auth);
+$("dashboard").classList.add("hidden");
+$("loginSection").classList.remove("hidden");
+$("password").value="";
+clearMessage($("loginMessage"));
+clearMessage($("dashboardMessage"));
+});
+
+document.addEventListener("visibilitychange",async()=>{
+if(document.visibilityState==="visible"&&auth.currentUser&&isOnline){
+try{
+await apiRequest("/api/customer-care/heartbeat",{method:"POST",body:JSON.stringify({})});
+pollCurrentTask();
+loadChatMessages(false);
+}catch(error){console.error("Heartbeat refresh failed:",error);}
+}
+});
+
+onAuthStateChanged(auth,async user=>{
+if(!user){
+stopHeartbeat();
+stopTaskPolling();
+stopTaskAlert();
+stopChatPolling();
+currentStaff=null;
+currentTask=null;
+updatePresenceUI(false);
+$("dashboard").classList.add("hidden");
+$("loginSection").classList.remove("hidden");
+return;
+}
+try{
+await verifyStaff();
+}catch(error){
+await signOut(auth).catch(()=>{});
+showMessage($("loginMessage"),error.message,"error");
+$("dashboard").classList.add("hidden");
+$("loginSection").classList.remove("hidden");
+}
+});
 </script>
 </body>
 </html>

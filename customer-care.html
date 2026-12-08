@@ -40,18 +40,20 @@
     .small{text-align:center;color:#8190a6;font-size:12px;margin-top:20px}
     .sound-state{font-size:12px;color:#9ca9bd;text-align:center;margin-top:8px}
     .task-card{border:1px solid #53647d;background:#101a2a;border-radius:15px;padding:17px;margin-top:14px}
+    .task-card.new-task{border:1px solid #f5c400;box-shadow:0 0 16px #f5c40025}
     .task-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
     .task-type{font-size:11px;font-weight:bold;letter-spacing:.5px;color:#f5c400}
     .task-status{font-size:11px;padding:6px 9px;border-radius:20px;background:#26364d;color:#dce8fa}
     .task-title{font-size:20px;font-weight:bold;margin:8px 0}
-    .task-detail{font-size:13px;color:#b8c3d4;line-height:1.6;overflow-wrap:anywhere}
-    .timer{font-size:13px;color:#ffcf60;margin:12px 0;font-weight:bold}
+    .task-detail{font-size:13px;color:#b8c3d4;line-height:1.7;overflow-wrap:anywhere}
+    .timer{font-size:14px;color:#ffcf60;margin:12px 0;font-weight:bold;text-align:center}
+    .timer.expired{color:#ff8c8c}
     .script-box{margin-top:16px;padding:14px;background:#18263a;border-radius:10px}
     .script-box ol{padding-left:20px;margin:10px 0 0}
     .script-box li{font-size:13px;color:#d4deec;line-height:1.6;margin:7px 0}
     .slide-wrap{margin-top:17px;padding:13px;background:#18263a;border-radius:12px}
     .slide-label{text-align:center;font-size:13px;color:#f5c400;font-weight:bold;margin-bottom:12px}
-    input[type=range]{padding:0;height:34px;accent-color:#20cf82;cursor:grab}
+    input[type=range]{padding:0;height:38px;accent-color:#20cf82;cursor:grab}
     .slide-hint{text-align:center;font-size:11px;color:#9ca9bd;margin-top:5px}
     .empty{text-align:center;padding:25px 12px;color:#9ca9bd;font-size:14px;line-height:1.6}
     .empty-icon{font-size:32px;margin-bottom:8px}
@@ -59,6 +61,9 @@
     .task-actions button{flex:1}
     .section-label{font-size:12px;color:#8190a6;letter-spacing:1px;margin:22px 0 10px}
     .task-note{margin-top:15px}
+    .alert-indicator{display:none;text-align:center;color:#ffcf60;font-size:12px;font-weight:bold;margin:10px 0}
+    .alert-indicator.active{display:block;animation:alertPulse 1s infinite}
+    @keyframes alertPulse{50%{opacity:.35}}
     @media(max-width:380px){body{padding:12px}.card{padding:17px}.task-actions{flex-direction:column;gap:0}}
   </style>
 </head>
@@ -102,6 +107,8 @@
       <button class="secondary" id="soundButton">Enable Sound</button>
       <div class="sound-state" id="soundState">Sound is disabled</div>
 
+      <div class="alert-indicator" id="alertIndicator">🔔 NEW TASK ALERT</div>
+
       <div class="section-label">MY TASK INBOX</div>
       <div id="taskInbox">
         <div class="empty">
@@ -133,6 +140,7 @@
   let heartbeatTimer = null;
   let taskPollTimer = null;
   let countdownTimer = null;
+  let alertLoopTimer = null;
   let isOnline = false;
   let soundEnabled = false;
   let audioContext = null;
@@ -264,6 +272,7 @@
           "success"
         );
       } else {
+        stopTaskAlert();
         stopHeartbeat();
         stopTaskPolling();
 
@@ -332,6 +341,7 @@
       countdownTimer = null;
     }
 
+    stopTaskAlert();
     polling = false;
   }
 
@@ -345,35 +355,39 @@
 
       if (!result.success || !result.task) {
         currentTask = null;
+        lastAlertedTaskId = null;
+        stopTaskAlert();
         renderNoTask();
         return;
       }
 
       const task = result.task;
 
-      if (
-        task.assignedEmployeeUid !== auth.currentUser.uid
-      ) {
+      if (task.assignedEmployeeUid !== auth.currentUser.uid) {
         currentTask = null;
+        lastAlertedTaskId = null;
+        stopTaskAlert();
         renderNoTask();
         return;
       }
 
-      if (
-        currentTask &&
-        currentTask.id !== task.id
-      ) {
+      if (currentTask && currentTask.id !== task.id) {
+        stopTaskAlert();
         lastAlertedTaskId = null;
       }
 
       currentTask = task;
 
-      if (
-        task.status === "offered" &&
-        lastAlertedTaskId !== task.id
-      ) {
-        lastAlertedTaskId = task.id;
-        playTaskAlert();
+      if (task.status === "offered") {
+        if (lastAlertedTaskId !== task.id) {
+          lastAlertedTaskId = task.id;
+        }
+
+        if (soundEnabled) {
+          startTaskAlert();
+        }
+      } else {
+        stopTaskAlert();
       }
 
       renderTask(task);
@@ -394,6 +408,7 @@
 
   function renderNoTask() {
     currentTask = null;
+    stopTaskAlert();
 
     if (countdownTimer) {
       clearInterval(countdownTimer);
@@ -470,6 +485,10 @@
           <div class="slide-hint">আঙুল দিয়ে ডানদিকে সম্পূর্ণ Slide করো</div>
         </div>
 
+        <button class="success-btn" id="acceptTaskButton">
+          ✓ ACCEPT TASK
+        </button>
+
         <button class="danger" id="declineTaskButton">
           Decline Task
         </button>
@@ -494,7 +513,7 @@
     }
 
     $("taskInbox").innerHTML = `
-      <div class="task-card">
+      <div class="task-card ${isOffered ? "new-task" : ""}">
         <div class="task-top">
           <span class="task-type">BUYZO ASSIGNED TASK</span>
           <span class="task-status">${escapeHTML(statusLabel)}</span>
@@ -521,6 +540,7 @@
 
     if (isOffered) {
       setupAcceptSlider(task.id);
+      setupAcceptButton(task.id);
       setupDeclineButton(task.id);
       startOfferCountdown(task);
     }
@@ -562,10 +582,15 @@
       timer.textContent = remaining > 0
         ? `⏱ Accept within ${remaining} seconds`
         : "Offer expired. Waiting for reassignment...";
+
+      timer.classList.toggle("expired", remaining === 0);
+
+      if (remaining === 0) {
+        stopTaskAlert();
+      }
     };
 
     update();
-
     countdownTimer = setInterval(update, 1000);
   }
 
@@ -596,6 +621,17 @@
     });
   }
 
+  function setupAcceptButton(taskId) {
+    const button = $("acceptTaskButton");
+    if (!button) return;
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "Accepting...";
+      await performTaskAction(taskId, "accept");
+    });
+  }
+
   function setupDeclineButton(taskId) {
     const button = $("declineTaskButton");
 
@@ -612,6 +648,10 @@
     if (taskBusy) return;
 
     taskBusy = true;
+
+    if (action === "accept" || action === "decline") {
+      stopTaskAlert();
+    }
 
     try {
       await apiRequest(
@@ -685,30 +725,47 @@
 
       soundEnabled = true;
 
-      $("soundButton").textContent = "Sound On";
+      $("soundButton").textContent = "Turn Sound Off";
       $("soundState").textContent = "Sound is enabled";
       $("soundState").style.color = "#20cf82";
 
       playTone(880, 0.15, 0.07);
+
+      if (currentTask && currentTask.status === "offered") {
+        startTaskAlert();
+      }
 
     } catch (error) {
       $("soundState").textContent = error.message;
     }
   }
 
-  function playTone(frequency, duration, volume = 0.09) {
+  function playTone(frequency, duration, volume = 0.1, type = "square") {
     if (!soundEnabled || !audioContext) return;
 
     try {
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
 
-      oscillator.type = "square";
-      oscillator.frequency.value = frequency;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(
+        frequency,
+        audioContext.currentTime
+      );
+
+      gain.gain.setValueAtTime(
+        0.001,
+        audioContext.currentTime
+      );
+
+      gain.gain.linearRampToValueAtTime(
+        volume,
+        audioContext.currentTime + 0.015
+      );
 
       gain.gain.setValueAtTime(
         volume,
-        audioContext.currentTime
+        audioContext.currentTime + duration * 0.65
       );
 
       gain.gain.exponentialRampToValueAtTime(
@@ -720,27 +777,58 @@
       gain.connect(audioContext.destination);
 
       oscillator.start();
-      oscillator.stop(audioContext.currentTime + duration);
+      oscillator.stop(audioContext.currentTime + duration + 0.02);
     } catch (error) {
       console.error("Audio error:", error);
     }
   }
 
-  function playTaskAlert() {
+  function playAlertPattern() {
     if (!soundEnabled || !audioContext) return;
 
     if (audioContext.state === "suspended") {
       audioContext.resume().catch(() => {});
     }
 
-    playTone(1040, 0.18, 0.11);
+    playTone(1180, 0.20, 0.15);
+    setTimeout(() => playTone(920, 0.20, 0.15), 240);
+    setTimeout(() => playTone(1180, 0.28, 0.15), 480);
+  }
 
-    setTimeout(() => playTone(880, 0.18, 0.11), 230);
-    setTimeout(() => playTone(1040, 0.24, 0.11), 460);
+  function startTaskAlert() {
+    if (!soundEnabled || !audioContext || alertLoopTimer) return;
+
+    $("alertIndicator").classList.add("active");
+
+    playAlertPattern();
+
+    alertLoopTimer = setInterval(() => {
+      if (
+        !soundEnabled ||
+        !currentTask ||
+        currentTask.status !== "offered" ||
+        !isOnline
+      ) {
+        stopTaskAlert();
+        return;
+      }
+
+      playAlertPattern();
+    }, 1600);
+  }
+
+  function stopTaskAlert() {
+    if (alertLoopTimer) {
+      clearInterval(alertLoopTimer);
+      alertLoopTimer = null;
+    }
+
+    $("alertIndicator").classList.remove("active");
   }
 
   function stopSound() {
     soundEnabled = false;
+    stopTaskAlert();
 
     $("soundButton").textContent = "Enable Sound";
     $("soundState").textContent = "Sound is disabled";
@@ -760,6 +848,7 @@
     }
 
     updatePresenceUI(false);
+    stopTaskAlert();
     stopHeartbeat();
     stopTaskPolling();
   }
@@ -860,6 +949,7 @@
     if (!user) {
       stopHeartbeat();
       stopTaskPolling();
+      stopTaskAlert();
 
       currentStaff = null;
       currentTask = null;

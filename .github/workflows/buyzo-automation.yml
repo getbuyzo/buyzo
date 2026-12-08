@@ -1,0 +1,39 @@
+
+name: BUYZO Scheduled Automation
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 */6 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Backend Health Automation
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --silent --show-error --fail-with-body \
+            --max-time 60 \
+            -X POST "https://buyzo-53i6.onrender.com/api/automation/run" \
+            -H "Content-Type: application/json" \
+            -H "x-automation-secret: ${CRON_SECRET}" \
+            -d '{"task":"health_check"}'
+
+  daily-summary:
+    if: github.event_name == 'schedule' && github.event.schedule == '30 2 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Daily Summary
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --silent --show-error --fail-with-body \
+            --max-time 60 \
+            -X POST "https://buyzo-53i6.onrender.com/api/automation/run" \
+            -H "Content-Type: application/json" \
+            -H "x-automation-secret: ${CRON_SECRET}" \
+            -d '{"task":"daily_summary"}'

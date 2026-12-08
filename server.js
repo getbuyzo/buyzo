@@ -4,6 +4,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const admin = require("firebase-admin");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -134,6 +135,138 @@ app.get(
   }
 );
 
+// India date helper
+function getIndiaDateKey() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+
+  return parts;
+}
+
+// Automation task: system health check
+async function runHealthCheck() {
+  const result = {
+    task: "health_check",
+    status: "success",
+    backend: "running",
+    firebase: firebaseReady,
+    executedAt: admin.firestore.FieldValue.serverTimestamp()
+  };
+
+  await db.collection("automationRuns").add(result);
+
+  return {
+    task: "health_check",
+    status: "success",
+    firebase: firebaseReady
+  };
+}
+
+// Automation task: daily summary
+async function runDailySummary() {
+  const [ordersSnapshot, productsSnapshot] = await Promise.all([
+    db.collection("orders").count().get(),
+    db.collection("products").count().get()
+  ]);
+
+  const dateKey = getIndiaDateKey();
+
+  const report = {
+    date: dateKey,
+    orderCount: ordersSnapshot.data().count,
+    productCount: productsSnapshot.data().count,
+    generatedAt: admin.firestore.FieldValue.serverTimestamp()
+  };
+
+  await db.collection("automationReports")
+    .doc("daily-" + dateKey)
+    .set(report, { merge: true });
+
+  await db.collection("automationRuns").add({
+    task: "daily_summary",
+    status: "success",
+    date: dateKey,
+    orderCount: report.orderCount,
+    productCount: report.productCount,
+    executedAt: admin.firestore.FieldValue.serverTimestamp()
+  });
+
+  return {
+    task: "daily_summary",
+    status: "success",
+    date: dateKey,
+    orderCount: report.orderCount,
+    productCount: report.productCount
+  };
+}
+
+// Secure scheduled automation endpoint
+app.post("/api/automation/run", async (req, res) => {
+  try {
+    if (!firebaseReady) {
+      return res.status(503).json({
+        success: false,
+        message: "Firebase is not configured."
+      });
+    }
+
+    const configuredSecret = process.env.CRON_SECRET;
+    const suppliedSecret = req.headers["x-automation-secret"];
+
+    if (!configuredSecret || typeof suppliedSecret !== "string") {
+      return res.status(401).json({
+        success: false,
+        message: "Automation authorization required."
+      });
+    }
+
+    const expected = Buffer.from(configuredSecret);
+    const received = Buffer.from(suppliedSecret);
+
+    if (
+      expected.length !== received.length ||
+      !crypto.timingSafeEqual(expected, received)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid automation authorization."
+      });
+    }
+
+    const task = req.body?.task;
+
+    let result;
+
+    if (task === "health_check") {
+      result = await runHealthCheck();
+    } else if (task === "daily_summary") {
+      result = await runDailySummary();
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "Unknown automation task."
+      });
+    }
+
+    return res.json({
+      success: true,
+      result
+    });
+
+  } catch (error) {
+    console.error("Automation failed:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Automation task failed."
+    });
+  }
+});
+
 // Backend automation readiness
 app.get(
   "/api/admin/status",
@@ -147,11 +280,38 @@ app.get(
       automations: {
         authentication: "ready",
         secureAdminAccess: "ready",
+        automationFramework: "ready",
         supplierIntegrations: "awaiting_authorized_api",
         paymentIntegration: "not_configured",
-        scheduledTasks: "not_configured"
+        scheduledTasks: "awaiting_github_actions_setup",
+        orderManagement: "manual"
       }
     });
+  }
+);
+
+// Recent automation history
+app.get(
+  "/api/admin/automation-runs",
+  authenticate,
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      const snapshot = await db.collection("automationRuns")
+        .orderBy("executedAt", "desc")
+        .limit(20)
+        .get();
+
+      res.json({
+        success: true,
+        runs: snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }))
+      });
+    } catch (error) {
+      next(error);
+    }
   }
 );
 

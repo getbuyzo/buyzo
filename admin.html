@@ -65,6 +65,7 @@ th{color:#777b8d;font-size:11px}
 .order-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
 .order-toolbar input{padding:11px;border:1px solid var(--line);border-radius:6px;min-width:220px;flex:1}
 .order-count{font-size:12px;color:#777b8d}
+.status-select{padding:8px;border:1px solid var(--line);border-radius:5px;max-width:145px;background:white;color:var(--dark)}
 @media(max-width:760px){
 .layout{grid-template-columns:1fr}
 aside{display:flex;overflow:auto;padding:8px;position:sticky;top:0;z-index:5}
@@ -243,7 +244,7 @@ header{padding:14px}
             <th>Items</th>
             <th>Total</th>
             <th>Payment</th>
-            <th>Order Status</th>
+            <th>Manual Order Status</th>
             <th>Details</th>
           </tr>
         </thead>
@@ -330,12 +331,23 @@ import {
 const $ = id => document.getElementById(id);
 const money = value => "₹" + Number(value || 0).toLocaleString("en-IN");
 
+const ORDER_STATUSES = [
+  "Pending",
+  "Confirmed",
+  "Processing",
+  "Packed",
+  "Shipped",
+  "Delivered",
+  "Cancelled"
+];
+
 let products = [];
 let orders = [];
 let unsubscribeProducts = null;
 let unsubscribeOrders = null;
 let currentUser = null;
 let busy = false;
+const savingOrderIds = new Set();
 
 function showLoginMessage(message){
   $("loginMessage").textContent = message || "";
@@ -639,6 +651,10 @@ function renderOrders(){
         `<li>${escapeHTML(item.name || item.productId || "Product")} × ${Number(item.qty || 0)} — ${money(Number(item.price || 0) * Number(item.qty || 0))}</li>`
       ).join("");
 
+      const currentStatus = ORDER_STATUSES.includes(order.status)
+        ? order.status
+        : "Pending";
+
       return `
         <tr>
           <td>
@@ -655,7 +671,13 @@ function renderOrders(){
             <span class="${paymentClass(order.paymentStatus)}">${escapeHTML(order.paymentStatus || "PENDING")}</span>
             <div class="note">${escapeHTML(order.paymentGateway || "—")}</div>
           </td>
-          <td><span class="pill">${escapeHTML(order.status || "Pending")}</span></td>
+          <td>
+            <select class="status-select" data-order-status="${escapeHTML(order.id)}" aria-label="Order status">
+              ${ORDER_STATUSES.map(status=>`<option value="${status}" ${currentStatus === status ? "selected" : ""}>${status}</option>`).join("")}
+            </select>
+            <button class="btn small" data-save-status="${escapeHTML(order.id)}" style="margin-top:6px">Save</button>
+            <div class="note">Current: ${escapeHTML(order.status || "Pending")}</div>
+          </td>
           <td>
             <button class="btn small light" data-order-details="${escapeHTML(order.id)}">View</button>
           </td>
@@ -674,6 +696,8 @@ function renderOrders(){
               <ul class="order-items">${itemList || "<li>No item details</li>"}</ul>
               <b>Total:</b> ${money(order.total)}<br>
               <b>Order Status:</b> ${escapeHTML(order.status || "Pending")}<br>
+              <b>Status Last Updated:</b> ${escapeHTML(formatDate(order.statusUpdatedAt))}<br>
+              <b>Status Updated By:</b> ${escapeHTML(order.statusUpdatedBy || "—")}<br>
               <b>Payment Status:</b> ${escapeHTML(order.paymentStatus || "PENDING")}
             </div>
           </td>
@@ -681,6 +705,60 @@ function renderOrders(){
       `;
     }).join("")
     : '<tr><td colspan="7" class="empty">No matching customer orders found.</td></tr>';
+}
+
+async function saveOrderStatus(orderId){
+  if(!currentUser) return alert("Admin login required.");
+  if(savingOrderIds.has(orderId)) return;
+
+  const order = orders.find(item=>item.id === orderId);
+  const select = document.querySelector(`[data-order-status="${CSS.escape(orderId)}"]`);
+  if(!order || !select) return;
+
+  const newStatus = select.value;
+  if(!ORDER_STATUSES.includes(newStatus)){
+    alert("Invalid order status.");
+    return;
+  }
+
+  if(newStatus === (order.status || "Pending")){
+    alert("Order already has this status.");
+    return;
+  }
+
+  if(!confirm(`Change order ${order.orderNumber || order.id} status from "${order.status || "Pending"}" to "${newStatus}"?`)){
+    select.value = order.status || "Pending";
+    return;
+  }
+
+  const saveButton = document.querySelector(`[data-save-status="${CSS.escape(orderId)}"]`);
+  savingOrderIds.add(orderId);
+
+  if(saveButton){
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+  }
+
+  try{
+    await updateDoc(doc(db,"orders",orderId),{
+      status:newStatus,
+      statusUpdatedAt:new Date().toISOString(),
+      statusUpdatedBy:currentUser.email || currentUser.uid
+    });
+
+    $("ordersStatus").textContent =
+      `Order ${order.orderNumber || order.id} updated to ${newStatus}.`;
+    $("ordersStatus").style.color = "#16834a";
+  }catch(error){
+    alert("Could not update order status: " + error.message);
+    select.value = order.status || "Pending";
+  }finally{
+    savingOrderIds.delete(orderId);
+    if(saveButton){
+      saveButton.disabled = false;
+      saveButton.textContent = "Save";
+    }
+  }
 }
 
 $("orderSearch").addEventListener("input",renderOrders);
@@ -691,6 +769,13 @@ $("refreshOrdersBtn").addEventListener("click",()=>{
 });
 
 $("orderRows").addEventListener("click",event=>{
+  const saveButton = event.target.closest("[data-save-status]");
+
+  if(saveButton){
+    saveOrderStatus(saveButton.dataset.saveStatus);
+    return;
+  }
+
   const button = event.target.closest("[data-order-details]");
   if(!button) return;
 

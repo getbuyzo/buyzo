@@ -1,0 +1,676 @@
+
+module.exports = function registerCustomerCareTaskRoutes({
+  app,
+  db,
+  admin,
+  authenticate,
+  requireAdmin,
+  requireCustomerCareStaff,
+  getStaffOnlineStatus
+}) {
+  const TASK_TYPES = [
+    "order_confirmation",
+    "cancellation_request",
+    "refund_request",
+    "return_request",
+    "customer_callback",
+    "general_support"
+  ];
+
+  const OFFER_SECONDS = 30;
+
+  const SCRIPTS = {
+    order_confirmation: "গ্রাহকের নাম ও Order ID নিশ্চিত করুন। অর্ডারের পণ্য, মোট মূল্য, Payment Status এবং Delivery Address যাচাই করে গ্রাহকের সম্মতি নিন।",
+    cancellation_request: "গ্রাহকের কাছে Cancellation-এর কারণ জানুন। অনুরোধটি Admin-এর কাছে পাঠানোর কথা জানান। নিজে Order Cancel করবেন না।",
+    refund_request: "Refund-এর কারণ ও প্রয়োজনীয় তথ্য যাচাই করুন। Refund অনুমোদনের জন্য Admin-এর কাছে পাঠানোর কথা জানান।",
+    return_request: "Return-এর কারণ ও পণ্যের অবস্থা জানুন। Return Request Admin-এর কাছে পাঠানোর কথা জানান।",
+    customer_callback: "গ্রাহকের সমস্যাটি মনোযোগ দিয়ে শুনুন। প্রয়োজনীয় তথ্য লিখে রাখুন এবং সমাধানের জন্য সংশ্লিষ্ট Admin-কে জানান।",
+    general_support: "গ্রাহকের প্রশ্ন মনোযোগ দিয়ে শুনুন। প্রয়োজনীয় তথ্য নোট করুন এবং অনুমতি ছাড়া Payment বা Order Status পরিবর্তন করবেন না।"
+  };
+
+  const timestamp = () => admin.firestore.FieldValue.serverTimestamp();
+
+  function clean(value, max = 300) {
+    return String(value || "").trim().slice(0, max);
+  }
+
+  function timeValue(value) {
+    return value && typeof value.toMillis === "function"
+      ? value.toMillis()
+      : 0;
+  }
+
+  async function releaseExpiredOffers() {
+    const now = Date.now();
+
+    const snap = await db.collection("customerCareTasks")
+      .where("status", "==", "offered")
+      .limit(100)
+      .get();
+
+    for (const doc of snap.docs) {
+      const task = doc.data();
+
+      if (timeValue(task.offerExpiresAt) > now) continue;
+
+      const taskRef = doc.ref;
+      const staffRef = task.assignedEmployeeUid
+        ? db.collection("customerCareStaff").doc(task.assignedEmployeeUid)
+        : null;
+
+      await db.runTransaction(async transaction => {
+        const taskSnap = await transaction.get(taskRef);
+
+        if (!taskSnap.exists) return;
+
+        const latest = taskSnap.data();
+
+        if (
+          latest.status !== "offered" ||
+          timeValue(latest.offerExpiresAt) > Date.now()
+        ) return;
+
+        if (staffRef) {
+          const staffSnap = await transaction.get(staffRef);
+
+          if (
+            staffSnap.exists &&
+            staffSnap.data().activeTaskId === taskRef.id
+          ) {
+            transaction.update(staffRef, {
+              activeTaskId: null,
+              updatedAt: timestamp()
+            });
+          }
+        }
+
+        transaction.update(taskRef, {
+          status: "queued",
+          assignedEmployeeUid: null,
+          assignedEmployeeName: null,
+          offerExpiresAt: null,
+          lastOfferExpiredAt: timestamp(),
+          updatedAt: timestamp()
+        });
+      });
+    }
+  }
+
+  async function dispatchQueuedTasks() {
+    await releaseExpiredOffers();
+
+    const [taskSnap, staffSnap] = await Promise.all([
+      db.collection("customerCareTasks")
+        .where("status", "==", "queued")
+        .orderBy("createdAt", "asc")
+        .limit(30)
+        .get(),
+
+      db.collection("customerCareStaff")
+        .where("active", "==", true)
+        .where("availability", "==", "online")
+        .limit(100)
+        .get()
+    ]);
+
+    const staffList = staffSnap.docs
+      .map(doc => ({
+        ref: doc.ref,
+        id: doc.id,
+        data: doc.data()
+      }))
+      .filter(item =>
+        getStaffOnlineStatus(item.data) &&
+        !item.data.activeTaskId
+      )
+      .sort((a, b) =>
+        timeValue(a.data.lastAssignedAt) -
+        timeValue(b.data.lastAssignedAt)
+      );
+
+    if (!staffList.length || taskSnap.empty) return;
+
+    let staffIndex = 0;
+
+    for (const taskDoc of taskSnap.docs) {
+      if (staffIndex >= staffList.length) break;
+
+      let assigned = false;
+
+      while (staffIndex < staffList.length && !assigned) {
+        const staff = staffList[staffIndex++];
+        const taskRef = taskDoc.ref;
+
+        assigned = await db.runTransaction(async transaction => {
+          const [latestTaskSnap, latestStaffSnap] = await Promise.all([
+            transaction.get(taskRef),
+            transaction.get(staff.ref)
+          ]);
+
+          if (!latestTaskSnap.exists || !latestStaffSnap.exists) {
+            return false;
+          }
+
+          const task = latestTaskSnap.data();
+          const employee = latestStaffSnap.data();
+
+          if (
+            task.status !== "queued" ||
+            employee.active !== true ||
+            employee.availability !== "online" ||
+            employee.activeTaskId ||
+            !getStaffOnlineStatus(employee)
+          ) {
+            return false;
+          }
+
+          transaction.update(taskRef, {
+            status: "offered",
+            assignedEmployeeUid: staff.id,
+            assignedEmployeeName: employee.name || "Employee",
+            offeredAt: timestamp(),
+            offerExpiresAt: admin.firestore.Timestamp.fromMillis(
+              Date.now() + OFFER_SECONDS * 1000
+            ),
+            updatedAt: timestamp()
+          });
+
+          transaction.update(staff.ref, {
+            activeTaskId: taskRef.id,
+            lastAssignedAt: timestamp(),
+            updatedAt: timestamp()
+          });
+
+          return true;
+        });
+      }
+    }
+  }
+
+  function employeeTaskView(doc) {
+    const task = doc.data();
+
+    return {
+      id: doc.id,
+      type: task.type,
+      title: task.title,
+      description: task.description || "",
+      orderId: task.orderId || "",
+      orderNumber: task.orderNumber || "",
+      customerName: task.customerName || "",
+      customerUid: task.customerUid || "",
+      items: task.items || [],
+      total: task.total ?? null,
+      paymentStatus: task.paymentStatus || "",
+      script: task.script || SCRIPTS[task.type] || SCRIPTS.general_support,
+      status: task.status,
+      offerExpiresAt: task.offerExpiresAt || null,
+      createdAt: task.createdAt || null
+    };
+  }
+
+  // Admin creates a task manually, optionally linked to an existing order.
+  app.post(
+    "/api/admin/customer-care/tasks",
+    authenticate,
+    requireAdmin,
+    async (req, res) => {
+      try {
+        const type = clean(req.body?.type, 50);
+        const orderId = clean(req.body?.orderId, 150);
+        const description = clean(req.body?.description, 1000);
+
+        if (!TASK_TYPES.includes(type)) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid task type."
+          });
+        }
+
+        let order = null;
+
+        if (orderId) {
+          const orderSnap = await db.collection("orders")
+            .doc(orderId)
+            .get();
+
+          if (!orderSnap.exists) {
+            return res.status(404).json({
+              success: false,
+              message: "Order not found."
+            });
+          }
+
+          order = orderSnap.data();
+        }
+
+        const taskData = {
+          type,
+          title: type.replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase()),
+          description,
+          orderId: order ? orderId : null,
+          orderNumber: order?.orderNumber || orderId || "",
+          customerUid: order?.userId || clean(req.body?.customerUid, 150),
+          customerName: order?.customerName || clean(req.body?.customerName, 100),
+          items: Array.isArray(order?.items) ? order.items.slice(0, 30) : [],
+          total: order?.total ?? null,
+          paymentStatus: order?.paymentStatus || "",
+          script: SCRIPTS[type],
+          status: "queued",
+          assignedEmployeeUid: null,
+          assignedEmployeeName: null,
+          createdBy: req.user.uid,
+          createdAt: timestamp(),
+          updatedAt: timestamp()
+        };
+
+        const taskRef = await db.collection("customerCareTasks")
+          .add(taskData);
+
+        await dispatchQueuedTasks();
+
+        return res.status(201).json({
+          success: true,
+          taskId: taskRef.id,
+          message: "Task created."
+        });
+
+      } catch (error) {
+        console.error("Task creation failed:", error.message);
+
+        return res.status(500).json({
+          success: false,
+          message: "Could not create task."
+        });
+      }
+    }
+  );
+
+  // Admin task list.
+  app.get(
+    "/api/admin/customer-care/tasks",
+    authenticate,
+    requireAdmin,
+    async (req, res) => {
+      try {
+        const snap = await db.collection("customerCareTasks")
+          .orderBy("createdAt", "desc")
+          .limit(100)
+          .get();
+
+        return res.json({
+          success: true,
+          tasks: snap.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data(),
+            phone: undefined
+          }))
+        });
+
+      } catch (error) {
+        console.error("Admin task list failed:", error.message);
+
+        return res.status(500).json({
+          success: false,
+          message: "Could not load tasks."
+        });
+      }
+    }
+  );
+
+  // Employee checks their current task.
+  app.get(
+    "/api/customer-care/tasks/current",
+    authenticate,
+    requireCustomerCareStaff,
+    async (req, res) => {
+      try {
+        await dispatchQueuedTasks();
+
+        const staffSnap = await db.collection("customerCareStaff")
+          .doc(req.user.uid)
+          .get();
+
+        const activeTaskId = staffSnap.data()?.activeTaskId;
+
+        if (!activeTaskId) {
+          return res.json({
+            success: true,
+            task: null
+          });
+        }
+
+        const taskSnap = await db.collection("customerCareTasks")
+          .doc(activeTaskId)
+          .get();
+
+        if (!taskSnap.exists) {
+          await staffSnap.ref.update({ activeTaskId: null });
+
+          return res.json({
+            success: true,
+            task: null
+          });
+        }
+
+        const task = taskSnap.data();
+
+        if (
+          task.assignedEmployeeUid !== req.user.uid ||
+          !["offered", "accepted", "in_progress"].includes(task.status)
+        ) {
+          return res.json({
+            success: true,
+            task: null
+          });
+        }
+
+        return res.json({
+          success: true,
+          task: employeeTaskView(taskSnap)
+        });
+
+      } catch (error) {
+        console.error("Current task failed:", error.message);
+
+        return res.status(500).json({
+          success: false,
+          message: "Could not load current task."
+        });
+      }
+    }
+  );
+
+  // Employee accepts the task before the offer expires.
+  app.post(
+    "/api/customer-care/tasks/:taskId/accept",
+    authenticate,
+    requireCustomerCareStaff,
+    async (req, res) => {
+      try {
+        const taskRef = db.collection("customerCareTasks")
+          .doc(clean(req.params.taskId, 150));
+
+        const staffRef = db.collection("customerCareStaff")
+          .doc(req.user.uid);
+
+        await db.runTransaction(async transaction => {
+          const [taskSnap, staffSnap] = await Promise.all([
+            transaction.get(taskRef),
+            transaction.get(staffRef)
+          ]);
+
+          if (!taskSnap.exists || !staffSnap.exists) {
+            throw new Error("Task or employee not found.");
+          }
+
+          const task = taskSnap.data();
+          const staff = staffSnap.data();
+
+          if (
+            task.status !== "offered" ||
+            task.assignedEmployeeUid !== req.user.uid ||
+            timeValue(task.offerExpiresAt) <= Date.now() ||
+            staff.activeTaskId !== taskRef.id
+          ) {
+            throw new Error("This task is no longer available.");
+          }
+
+          transaction.update(taskRef, {
+            status: "accepted",
+            acceptedAt: timestamp(),
+            updatedAt: timestamp()
+          });
+        });
+
+        return res.json({
+          success: true,
+          message: "Task accepted."
+        });
+
+      } catch (error) {
+        return res.status(409).json({
+          success: false,
+          message: error.message || "Could not accept task."
+        });
+      }
+    }
+  );
+
+  // Employee declines an offered task.
+  app.post(
+    "/api/customer-care/tasks/:taskId/decline",
+    authenticate,
+    requireCustomerCareStaff,
+    async (req, res) => {
+      try {
+        const taskRef = db.collection("customerCareTasks")
+          .doc(clean(req.params.taskId, 150));
+
+        const staffRef = db.collection("customerCareStaff")
+          .doc(req.user.uid);
+
+        await db.runTransaction(async transaction => {
+          const [taskSnap, staffSnap] = await Promise.all([
+            transaction.get(taskRef),
+            transaction.get(staffRef)
+          ]);
+
+          if (!taskSnap.exists || !staffSnap.exists) {
+            throw new Error("Task not found.");
+          }
+
+          const task = taskSnap.data();
+
+          if (
+            task.status !== "offered" ||
+            task.assignedEmployeeUid !== req.user.uid
+          ) {
+            throw new Error("This task cannot be declined.");
+          }
+
+          transaction.update(taskRef, {
+            status: "queued",
+            assignedEmployeeUid: null,
+            assignedEmployeeName: null,
+            offerExpiresAt: null,
+            declinedAt: timestamp(),
+            updatedAt: timestamp()
+          });
+
+          if (staffSnap.data().activeTaskId === taskRef.id) {
+            transaction.update(staffRef, {
+              activeTaskId: null,
+              updatedAt: timestamp()
+            });
+          }
+        });
+
+        await dispatchQueuedTasks();
+
+        return res.json({
+          success: true,
+          message: "Task returned to the queue."
+        });
+
+      } catch (error) {
+        return res.status(409).json({
+          success: false,
+          message: error.message || "Could not decline task."
+        });
+      }
+    }
+  );
+
+  // Employee starts an accepted task.
+  app.post(
+    "/api/customer-care/tasks/:taskId/start",
+    authenticate,
+    requireCustomerCareStaff,
+    async (req, res) => {
+      try {
+        const taskRef = db.collection("customerCareTasks")
+          .doc(clean(req.params.taskId, 150));
+
+        await db.runTransaction(async transaction => {
+          const snap = await transaction.get(taskRef);
+
+          if (!snap.exists) throw new Error("Task not found.");
+
+          const task = snap.data();
+
+          if (
+            task.assignedEmployeeUid !== req.user.uid ||
+            task.status !== "accepted"
+          ) {
+            throw new Error("Task cannot be started.");
+          }
+
+          transaction.update(taskRef, {
+            status: "in_progress",
+            startedAt: timestamp(),
+            updatedAt: timestamp()
+          });
+        });
+
+        return res.json({
+          success: true,
+          message: "Task started."
+        });
+
+      } catch (error) {
+        return res.status(409).json({
+          success: false,
+          message: error.message || "Could not start task."
+        });
+      }
+    }
+  );
+
+  // Employee completes the task.
+  app.post(
+    "/api/customer-care/tasks/:taskId/complete",
+    authenticate,
+    requireCustomerCareStaff,
+    async (req, res) => {
+      try {
+        const taskRef = db.collection("customerCareTasks")
+          .doc(clean(req.params.taskId, 150));
+
+        const staffRef = db.collection("customerCareStaff")
+          .doc(req.user.uid);
+
+        await db.runTransaction(async transaction => {
+          const [taskSnap, staffSnap] = await Promise.all([
+            transaction.get(taskRef),
+            transaction.get(staffRef)
+          ]);
+
+          if (!taskSnap.exists || !staffSnap.exists) {
+            throw new Error("Task not found.");
+          }
+
+          const task = taskSnap.data();
+
+          if (
+            task.assignedEmployeeUid !== req.user.uid ||
+            !["accepted", "in_progress"].includes(task.status)
+          ) {
+            throw new Error("Task cannot be completed.");
+          }
+
+          transaction.update(taskRef, {
+            status: "completed",
+            completedAt: timestamp(),
+            updatedAt: timestamp()
+          });
+
+          if (staffSnap.data().activeTaskId === taskRef.id) {
+            transaction.update(staffRef, {
+              activeTaskId: null,
+              updatedAt: timestamp()
+            });
+          }
+        });
+
+        await dispatchQueuedTasks();
+
+        return res.json({
+          success: true,
+          message: "Task completed."
+        });
+
+      } catch (error) {
+        return res.status(409).json({
+          success: false,
+          message: error.message || "Could not complete task."
+        });
+      }
+    }
+  );
+
+  // Admin cancels a task.
+  app.post(
+    "/api/admin/customer-care/tasks/:taskId/cancel",
+    authenticate,
+    requireAdmin,
+    async (req, res) => {
+      try {
+        const taskRef = db.collection("customerCareTasks")
+          .doc(clean(req.params.taskId, 150));
+
+        await db.runTransaction(async transaction => {
+          const taskSnap = await transaction.get(taskRef);
+
+          if (!taskSnap.exists) throw new Error("Task not found.");
+
+          const task = taskSnap.data();
+
+          if (["completed", "cancelled"].includes(task.status)) {
+            throw new Error("Task is already closed.");
+          }
+
+          let staffRef = null;
+          let staffSnap = null;
+
+          if (task.assignedEmployeeUid) {
+            staffRef = db.collection("customerCareStaff")
+              .doc(task.assignedEmployeeUid);
+            staffSnap = await transaction.get(staffRef);
+          }
+
+          transaction.update(taskRef, {
+            status: "cancelled",
+            cancelledAt: timestamp(),
+            cancelledBy: req.user.uid,
+            updatedAt: timestamp()
+          });
+
+          if (
+            staffRef &&
+            staffSnap?.exists &&
+            staffSnap.data().activeTaskId === taskRef.id
+          ) {
+            transaction.update(staffRef, {
+              activeTaskId: null,
+              updatedAt: timestamp()
+            });
+          }
+        });
+
+        await dispatchQueuedTasks();
+
+        return res.json({
+          success: true,
+          message: "Task cancelled."
+        });
+
+      } catch (error) {
+        return res.status(409).json({
+          success: false,
+          message: error.message || "Could not cancel task."
+        });
+      }
+    }
+  );
+};

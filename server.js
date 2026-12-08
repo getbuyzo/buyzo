@@ -6,6 +6,7 @@ const rateLimit = require("express-rate-limit");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 const registerCustomerCareTaskRoutes = require("./customer-care-tasks");
+const registerCustomerCareChatRoutes = require("./customer-care-chat");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -221,6 +222,17 @@ registerCustomerCareTaskRoutes({
   requireAdmin,
   requireCustomerCareStaff,
   getStaffOnlineStatus
+});
+
+/* ---------------- CUSTOMER CARE PRIVATE CHAT ROUTES ---------------- */
+
+registerCustomerCareChatRoutes({
+  app,
+  db,
+  admin,
+  authenticate,
+  requireAdmin,
+  requireCustomerCareStaff
 });
 
 /* ---------------- ADMIN VERIFICATION ---------------- */
@@ -693,7 +705,6 @@ app.get(
           ...doc.data()
         }))
       });
-
     } catch (error) {
       console.error("Review loading failed:", error.message);
 
@@ -1187,6 +1198,7 @@ app.get(
         customerCarePresence: "ready",
         customerCareReviews: "ready",
         customerCareTaskAssignment: "ready",
+        customerCarePrivateChat: "ready",
         automationFramework: "ready",
         supplierIntegrations: "awaiting_authorized_api",
         paymentIntegration: cashfreeConfigured()

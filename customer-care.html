@@ -6,67 +6,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
   <title>BUYZO Customer Care</title>
-
   <style>
     *{box-sizing:border-box}
-    body{
-      margin:0;
-      min-height:100vh;
-      font-family:Arial,sans-serif;
-      background:#0b1220;
-      color:#fff;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      padding:20px;
-    }
+    body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:#0b1220;color:#fff;display:flex;justify-content:center;align-items:center;padding:20px}
     .container{width:100%;max-width:440px}
     .brand{text-align:center;margin-bottom:25px}
-    .logo{
-      width:65px;height:65px;border-radius:20px;
-      background:#f5c400;color:#111;
-      display:flex;align-items:center;justify-content:center;
-      font-size:28px;font-weight:900;margin:auto auto 12px;
-    }
+    .logo{width:65px;height:65px;border-radius:20px;background:#f5c400;color:#111;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:auto auto 12px}
     h1{font-size:27px;margin:0}
     .subtitle{color:#9ca9bd;font-size:13px;margin-top:8px}
-    .card{
-      background:#151f30;border:1px solid #29364b;
-      border-radius:18px;padding:25px;
-    }
+    .card{background:#151f30;border:1px solid #29364b;border-radius:18px;padding:25px}
     h2{font-size:20px;margin:0 0 20px}
     label{display:block;font-size:13px;color:#b8c3d4;margin:15px 0 7px}
-    input{
-      width:100%;padding:14px;border-radius:10px;
-      border:1px solid #35445c;background:#0c1524;
-      color:white;font-size:15px;outline:none;
-    }
-    button{
-      width:100%;padding:14px;border:0;border-radius:10px;
-      font-size:15px;font-weight:bold;cursor:pointer;
-      margin-top:15px;
-    }
+    input{width:100%;padding:14px;border-radius:10px;border:1px solid #35445c;background:#0c1524;color:white;font-size:15px;outline:none}
+    button{width:100%;padding:14px;border:0;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:15px}
     button:disabled{opacity:.5;cursor:not-allowed}
     .primary{background:#f5c400;color:#111}
     .secondary{background:#26364d;color:white}
     .danger{background:#e5484d;color:white}
     .hidden{display:none!important}
-    .profile{
-      background:#0c1524;border:1px solid #29364b;
-      padding:17px;border-radius:12px;margin-bottom:18px;
-    }
+    .profile{background:#0c1524;border:1px solid #29364b;padding:17px;border-radius:12px;margin-bottom:18px}
     .profile-name{font-size:19px;font-weight:bold}
     .profile-email{font-size:13px;color:#9ca9bd;margin-top:6px;word-break:break-all}
-    .status{
-      display:flex;align-items:center;gap:9px;
-      font-size:14px;margin-top:17px;
-    }
+    .status{display:flex;align-items:center;gap:9px;font-size:14px;margin-top:17px}
     .dot{width:10px;height:10px;border-radius:50%;background:#788397}
     .dot.online{background:#20cf82;box-shadow:0 0 10px #20cf82}
-    .message{
-      margin-top:15px;padding:12px;border-radius:9px;
-      font-size:13px;line-height:1.5;display:none;
-    }
+    .message{margin-top:15px;padding:12px;border-radius:9px;font-size:13px;line-height:1.5;display:none}
     .error{background:#482329;color:#ffb8bd;display:block}
     .success{background:#153d31;color:#9cf0c5;display:block}
     .info{background:#1d3048;color:#b9d9ff;display:block}
@@ -74,10 +38,8 @@
     .sound-state{font-size:12px;color:#9ca9bd;text-align:center;margin-top:8px}
   </style>
 </head>
-
 <body>
 <div class="container">
-
   <div class="brand">
     <div class="logo">B</div>
     <h1>BUYZO</h1>
@@ -85,30 +47,23 @@
   </div>
 
   <div class="card">
-
     <div id="loginSection">
       <h2>Employee Login</h2>
-
       <form id="loginForm">
         <label>Email Address</label>
         <input id="email" type="email" placeholder="Enter your employee email" required autocomplete="username">
-
         <label>Password</label>
         <input id="password" type="password" placeholder="Enter password" required autocomplete="current-password">
-
         <button class="primary" id="loginButton" type="submit">Login</button>
       </form>
-
       <div id="loginMessage" class="message"></div>
     </div>
 
     <div id="dashboard" class="hidden">
       <h2>Employee Dashboard</h2>
-
       <div class="profile">
         <div class="profile-name" id="employeeName">Employee</div>
         <div class="profile-email" id="employeeEmail"></div>
-
         <div class="status">
           <span class="dot" id="statusDot"></span>
           <span id="statusText">Offline</span>
@@ -116,20 +71,14 @@
       </div>
 
       <div id="dashboardMessage" class="message"></div>
-
       <button class="primary" id="onlineButton">Go Online</button>
       <button class="secondary" id="offlineButton">Go Offline</button>
-
       <button class="secondary" id="soundButton">Enable Sound</button>
       <div class="sound-state" id="soundState">Sound is disabled</div>
-
       <button class="danger" id="logoutButton">Logout</button>
 
-      <div class="small">
-        Keep this page open while you are Online.
-      </div>
+      <div class="small">Keep this page open while you are Online.</div>
     </div>
-
   </div>
 
   <div class="small">BUYZO • Shop Smart. Save More.</div>
@@ -142,7 +91,6 @@
     signOut,
     onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
   import { BACKEND_URL } from "./firebase.js";
 
   const $ = id => document.getElementById(id);
@@ -166,10 +114,7 @@
 
   async function apiRequest(path, options = {}) {
     const user = auth.currentUser;
-
-    if (!user) {
-      throw new Error("Please login first.");
-    }
+    if (!user) throw new Error("Please login first.");
 
     const token = await user.getIdToken();
 
@@ -183,20 +128,16 @@
     });
 
     const data = await response.json().catch(() => ({}));
-
     if (!response.ok) {
       throw new Error(data.message || "Request failed.");
     }
-
     return data;
   }
 
   function updatePresenceUI(online) {
     isOnline = online;
-
     $("statusDot").classList.toggle("online", online);
     $("statusText").textContent = online ? "Online" : "Offline";
-
     $("onlineButton").disabled = online;
     $("offlineButton").disabled = !online;
   }
@@ -204,11 +145,12 @@
   async function verifyStaff() {
     const result = await apiRequest("/api/customer-care/me");
 
-    if (!result || !result.staff || result.staff.active !== true) {
+    // Backend sends the employee object under "employee".
+    if (!result || !result.employee || result.employee.active !== true) {
       throw new Error("You are not an active BUYZO Customer Care employee.");
     }
 
-    currentStaff = result.staff;
+    currentStaff = result.employee;
 
     $("employeeName").textContent =
       currentStaff.name || "Customer Care Employee";
@@ -224,7 +166,6 @@
 
     $("loginSection").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
-
     return true;
   }
 
@@ -253,13 +194,8 @@
         );
       } else {
         stopHeartbeat();
-        showMessage(
-          $("dashboardMessage"),
-          "You are now Offline.",
-          "info"
-        );
+        showMessage($("dashboardMessage"), "You are now Offline.", "info");
       }
-
     } catch (error) {
       showMessage($("dashboardMessage"), error.message, "error");
     } finally {
@@ -321,13 +257,8 @@
         throw new Error("This browser does not support audio.");
       }
 
-      if (!audioContext) {
-        audioContext = new AudioContextClass();
-      }
-
-      if (audioContext.state === "suspended") {
-        await audioContext.resume();
-      }
+      if (!audioContext) audioContext = new AudioContextClass();
+      if (audioContext.state === "suspended") await audioContext.resume();
 
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
@@ -346,7 +277,6 @@
       $("soundButton").textContent = "Sound On";
       $("soundState").textContent = "Sound is enabled";
       $("soundState").style.color = "#20cf82";
-
     } catch (error) {
       $("soundState").textContent = error.message;
     }
@@ -361,10 +291,9 @@
 
   $("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
-
     if (busy) return;
-    busy = true;
 
+    busy = true;
     $("loginButton").disabled = true;
     clearMessage($("loginMessage"));
 
@@ -374,20 +303,13 @@
 
       await signInWithEmailAndPassword(auth, email, password);
       await verifyStaff();
-
     } catch (error) {
       await signOut(auth).catch(() => {});
       currentStaff = null;
 
-      showMessage(
-        $("loginMessage"),
-        error.message || "Login failed.",
-        "error"
-      );
-
+      showMessage($("loginMessage"), error.message || "Login failed.", "error");
       $("loginSection").classList.remove("hidden");
       $("dashboard").classList.add("hidden");
-
     } finally {
       busy = false;
       $("loginButton").disabled = false;
@@ -403,11 +325,8 @@
   });
 
   $("soundButton").addEventListener("click", async () => {
-    if (soundEnabled) {
-      stopSound();
-    } else {
-      await enableSound();
-    }
+    if (soundEnabled) stopSound();
+    else await enableSound();
   });
 
   $("logoutButton").addEventListener("click", async () => {
@@ -457,7 +376,6 @@
       $("loginSection").classList.remove("hidden");
     }
   });
-
 </script>
 </body>
 </html>

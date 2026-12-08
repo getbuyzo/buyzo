@@ -3,59 +3,50 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BUYZO Customer Care Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUYZO Customer Care Admin</title>
 <style>
 :root{--dark:#24283b;--pink:#ff3f6c;--green:#16834a;--red:#d33;--bg:#f6f7fb;--line:#e9eaf0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif}
 header{background:var(--dark);color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:23px;font-weight:900}
-.logo span{color:#f6c51b}
+.logo{font-size:23px;font-weight:900}.logo span{color:#f6c51b}
 header a{color:white;text-decoration:none;font-size:13px}
 button{cursor:pointer}
-.btn{border:0;border-radius:6px;padding:11px 15px;background:var(--pink);color:white;font-weight:bold}
+.btn{border:0;border-radius:7px;padding:11px 15px;background:var(--pink);color:white;font-weight:bold}
 .btn.light{background:white;color:var(--dark);border:1px solid var(--line)}
-.btn.danger{background:#e74c3c}
-.btn.green{background:var(--green)}
+.btn.danger{background:#e74c3c}.btn.green{background:var(--green)}
 .btn.small{padding:7px 10px;font-size:12px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 main{max-width:1100px;margin:25px auto;padding:0 15px}
-h1{font-size:24px;margin:0}
-h2{font-size:18px;margin:0 0 16px}
-.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:18px}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 16px}
+.panel,.stat{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:18px}
 .note{font-size:12px;color:#777b8d;line-height:1.6}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat{background:white;border:1px solid var(--line);border-radius:9px;padding:17px}
-.stat small{color:#777b8d}
-.stat strong{display:block;font-size:25px;margin-top:8px}
-.field{margin-bottom:13px}
-.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
-.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.stat small{color:#777b8d}.stat strong{display:block;font-size:25px;margin-top:8px}
+.field{margin-bottom:13px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:white;color:var(--dark)}
+.field textarea{min-height:85px;resize:vertical}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .full{grid-column:1/-1}
 .tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);font-size:13px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
 th{font-size:11px;color:#777b8d}
 .pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff1d4;color:#8a6500;font-size:11px;font-weight:bold}
 .pill.online{background:#e8f8ee;color:var(--green)}
 .pill.offline{background:#eeeef2;color:#666}
 .pill.disabled{background:#ffe8e8;color:#c0392b}
 #loginBox{max-width:420px;margin:65px auto;background:white;border:1px solid var(--line);border-radius:12px;padding:24px}
-#loginBox h2{margin-bottom:8px}
-#loginMessage,#message{font-size:13px;line-height:1.5;margin-top:12px}
-#error{color:var(--red)}
-#message{color:var(--green)}
+#loginMessage,#message,#taskMessage{font-size:13px;line-height:1.5;margin-top:12px}
+#error{color:var(--red)}#message,#taskMessage{color:var(--green)}
 #app{display:none}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+.task-details{font-size:12px;color:#777b8d;line-height:1.6;margin-top:6px}
 @media(max-width:650px){
-  .grid{grid-template-columns:1fr}
-  .formgrid{grid-template-columns:1fr}
-  .full{grid-column:auto}
-  main{margin:17px auto}
-  .panel{padding:15px}
+.grid,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}
+main{margin:17px auto}.panel,.stat{padding:15px}
 }
 </style>
 </head>
@@ -88,51 +79,39 @@ th{font-size:11px;color:#777b8d}
 
 <div id="app">
 <main>
+
   <div class="topline">
     <div>
-      <h1>Employee Management</h1>
-      <p class="note">Create and manage BUYZO Customer Care employee accounts.</p>
+      <h1>Customer Care Management</h1>
+      <p class="note">Manage employees and customer care tasks.</p>
     </div>
-    <button class="btn light" id="refreshBtn">↻ Refresh</button>
+    <button class="btn light" id="refreshBtn">↻ Refresh All</button>
   </div>
 
   <div class="grid">
-    <div class="stat">
-      <small>Total Employees</small>
-      <strong id="totalCount">0</strong>
-    </div>
-    <div class="stat">
-      <small>Active Accounts</small>
-      <strong id="activeCount">0</strong>
-    </div>
-    <div class="stat">
-      <small>Disabled Accounts</small>
-      <strong id="disabledCount">0</strong>
-    </div>
+    <div class="stat"><small>Total Employees</small><strong id="totalCount">0</strong></div>
+    <div class="stat"><small>Active Accounts</small><strong id="activeCount">0</strong></div>
+    <div class="stat"><small>Disabled Accounts</small><strong id="disabledCount">0</strong></div>
   </div>
 
   <section class="panel">
     <h2>＋ Add Customer Care Employee</h2>
-
     <form id="employeeForm">
       <div class="formgrid">
         <div class="field">
           <label>Employee Full Name *</label>
-          <input id="employeeName" required minlength="2" maxlength="80" placeholder="Employee name">
+          <input id="employeeName" required minlength="2" maxlength="80">
         </div>
-
         <div class="field">
           <label>Employee Email *</label>
-          <input id="employeeEmail" type="email" required placeholder="employee@example.com">
+          <input id="employeeEmail" type="email" required>
         </div>
-
         <div class="field full">
           <label>Temporary Password *</label>
-          <input id="employeePassword" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="Minimum 6 characters">
+          <input id="employeePassword" type="password" required minlength="6" maxlength="128" autocomplete="new-password">
           <p class="note">Password Firebase Authentication-এ ব্যবহৃত হবে। Firestore-এ Password সংরক্ষণ করা হবে না।</p>
         </div>
       </div>
-
       <button class="btn" id="createBtn" type="submit">Create Employee Account</button>
       <p id="message"></p>
       <p id="error"></p>
@@ -144,16 +123,11 @@ th{font-size:11px;color:#777b8d}
       <h2>Customer Care Employees</h2>
       <span class="note" id="listStatus">Loading...</span>
     </div>
-
     <div class="tablewrap">
       <table>
         <thead>
           <tr>
-            <th>Employee</th>
-            <th>Email</th>
-            <th>Availability</th>
-            <th>Account</th>
-            <th>Action</th>
+            <th>Employee</th><th>Email</th><th>Availability</th><th>Account</th><th>Action</th>
           </tr>
         </thead>
         <tbody id="employeeRows">
@@ -161,11 +135,77 @@ th{font-size:11px;color:#777b8d}
         </tbody>
       </table>
     </div>
-
-    <p class="note">
-      Employees cannot register themselves. Only Admin can create, enable or disable employee accounts.
-    </p>
+    <p class="note">Only Admin can create, enable or disable employee accounts.</p>
   </section>
+
+  <section class="panel">
+    <h2>＋ Create Customer Care Task</h2>
+    <p class="note">Task Online কর্মীদের মধ্যে স্বয়ংক্রিয়ভাবে Assign হবে। একজন কর্মী একবারে একটি Active Task পাবে।</p>
+
+    <form id="taskForm">
+      <div class="formgrid">
+
+        <div class="field full">
+          <label>Task Type *</label>
+          <select id="taskType" required>
+            <option value="">Select Task Type</option>
+            <option value="order_confirmation">Order Confirmation Call</option>
+            <option value="cancellation_request">Order Cancellation Request</option>
+            <option value="refund_request">Refund Request</option>
+            <option value="return_request">Return Request</option>
+            <option value="customer_callback">Customer Callback Request</option>
+            <option value="general_support">General Customer Support</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Order ID (Optional)</label>
+          <input id="taskOrderId" maxlength="150" placeholder="Enter exact Order ID">
+          <p class="note">Order ID দিলে Backend Orders collection থেকে Order যাচাই করবে।</p>
+        </div>
+
+        <div class="field">
+          <label>Customer Name (Optional)</label>
+          <input id="taskCustomerName" maxlength="100" placeholder="Customer name">
+        </div>
+
+        <div class="field full">
+          <label>Task Details (Optional)</label>
+          <textarea id="taskDetails" maxlength="2000" placeholder="Describe the customer's issue or instructions..."></textarea>
+        </div>
+
+      </div>
+
+      <button class="btn" id="createTaskBtn" type="submit">Create & Assign Task</button>
+      <p id="taskMessage"></p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="topline">
+      <h2>Customer Care Task Queue</h2>
+      <span class="note" id="taskListStatus">Loading...</span>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Customer / Order</th>
+            <th>Assigned Employee</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="taskRows">
+          <tr><td colspan="5">Loading tasks...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Offered Task ৩০ সেকেন্ডের মধ্যে Accept না হলে পুনরায় Queue-তে যাবে। Completed বা Cancelled Task বন্ধ থাকবে।</p>
+  </section>
+
 </main>
 </div>
 
@@ -180,17 +220,28 @@ import {
 
 const $ = id => document.getElementById(id);
 
-let currentUser = null;
 let employees = [];
 let loading = false;
+let refreshTimer = null;
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[char]);
+}
 
 function showLoginError(message){
   $("loginMessage").textContent = message || "";
 }
 
-function showMessage(message,isError=false){
+function showEmployeeMessage(message,isError=false){
   $("message").textContent = isError ? "" : message;
   $("error").textContent = isError ? message : "";
+}
+
+function showTaskMessage(message,isError=false){
+  $("taskMessage").textContent = message || "";
+  $("taskMessage").style.color = isError ? "#d33" : "#16834a";
 }
 
 async function apiRequest(path,options={}){
@@ -241,11 +292,15 @@ $("loginForm").addEventListener("submit",async event=>{
 });
 
 $("logoutBtn").addEventListener("click",async()=>{
+  if(refreshTimer) clearInterval(refreshTimer);
   await signOut(auth);
 });
 
 onAuthStateChanged(auth,async user=>{
-  currentUser = null;
+  if(refreshTimer){
+    clearInterval(refreshTimer);
+    refreshTimer = null;
+  }
 
   if(!user){
     $("app").style.display = "none";
@@ -257,114 +312,88 @@ onAuthStateChanged(auth,async user=>{
   try{
     await apiRequest("/api/admin/verify");
 
-    currentUser = user;
     $("loginBox").style.display = "none";
     $("app").style.display = "block";
     $("logoutBtn").style.display = "inline-block";
 
-    await loadEmployees();
+    await refreshAll();
+
+    refreshTimer = setInterval(()=>{
+      refreshAll();
+    },15000);
 
   }catch(error){
     $("app").style.display = "none";
     $("loginBox").style.display = "block";
     showLoginError("Admin verification failed: " + error.message);
-
     await signOut(auth);
   }
 });
 
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
+async function loadEmployees(){
+  $("listStatus").textContent = "Loading...";
 
-function renderEmployees(){
+  const data = await apiRequest("/api/admin/customer-care/staff");
+
+  employees = Array.isArray(data.employees)
+    ? data.employees
+    : [];
+
   $("totalCount").textContent = employees.length;
   $("activeCount").textContent = employees.filter(x=>x.active).length;
   $("disabledCount").textContent = employees.filter(x=>!x.active).length;
 
   if(!employees.length){
     $("employeeRows").innerHTML =
-      '<tr><td colspan="5" style="text-align:center;padding:25px">No employees added yet.</td></tr>';
-    return;
+      '<tr><td colspan="5">No employees added yet.</td></tr>';
+  }else{
+    $("employeeRows").innerHTML = employees.map(employee=>{
+      const active = employee.active === true;
+
+      return `
+        <tr>
+          <td><b>${escapeHTML(employee.name)}</b>
+            <div class="note">${escapeHTML(employee.uid)}</div>
+          </td>
+          <td>${escapeHTML(employee.email)}</td>
+          <td><span class="pill ${employee.availability==="online"?"online":"offline"}">
+            ${employee.availability==="online"?"Online":"Offline"}
+          </span></td>
+          <td><span class="pill ${active?"online":"disabled"}">
+            ${active?"Active":"Disabled"}
+          </span></td>
+          <td>
+            <button class="btn small ${active?"danger":"green"}"
+              data-toggle-employee="${escapeHTML(employee.uid)}"
+              data-active="${active}">
+              ${active?"Disable":"Enable"}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
   }
 
-  $("employeeRows").innerHTML = employees.map(employee=>{
-    const active = employee.active === true;
-
-    return `
-      <tr>
-        <td>
-          <b>${escapeHTML(employee.name)}</b>
-          <div class="note">${escapeHTML(employee.uid)}</div>
-        </td>
-        <td>${escapeHTML(employee.email)}</td>
-        <td>
-          <span class="pill ${employee.availability === "online" ? "online" : "offline"}">
-            ${employee.availability === "online" ? "Online" : "Offline"}
-          </span>
-        </td>
-        <td>
-          <span class="pill ${active ? "online" : "disabled"}">
-            ${active ? "Active" : "Disabled"}
-          </span>
-        </td>
-        <td>
-          <button
-            class="btn small ${active ? "danger" : "green"}"
-            data-toggle-employee="${escapeHTML(employee.uid)}"
-            data-active="${active ? "true" : "false"}">
-            ${active ? "Disable" : "Enable"}
-          </button>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
-
-async function loadEmployees(){
-  $("listStatus").textContent = "Loading...";
-
-  try{
-    const data = await apiRequest("/api/admin/customer-care/staff");
-
-    employees = Array.isArray(data.employees)
-      ? data.employees
-      : [];
-
-    renderEmployees();
-    $("listStatus").textContent = employees.length + " employees";
-
-  }catch(error){
-    $("listStatus").textContent = "Could not load employees";
-    $("employeeRows").innerHTML =
-      `<tr><td colspan="5">${escapeHTML(error.message)}</td></tr>`;
-  }
+  $("listStatus").textContent = employees.length + " employees";
 }
 
 $("employeeForm").addEventListener("submit",async event=>{
   event.preventDefault();
-
   if(loading) return;
 
   const name = $("employeeName").value.trim();
   const email = $("employeeEmail").value.trim().toLowerCase();
   const password = $("employeePassword").value;
 
-  if(name.length < 2 || password.length < 6){
-    showMessage("Enter a valid name and a password of at least 6 characters.",true);
+  if(name.length<2 || password.length<6){
+    showEmployeeMessage("Enter a valid name and password.",true);
     return;
   }
 
   loading = true;
   $("createBtn").disabled = true;
-  $("createBtn").textContent = "Creating Account...";
-  showMessage("");
+  $("createBtn").textContent = "Creating...";
+  showEmployeeMessage("");
 
   try{
     const result = await apiRequest("/api/admin/customer-care/staff",{
@@ -373,12 +402,11 @@ $("employeeForm").addEventListener("submit",async event=>{
     });
 
     $("employeeForm").reset();
-    showMessage(result.message || "Employee account created successfully.");
-
+    showEmployeeMessage(result.message || "Employee created.");
     await loadEmployees();
 
   }catch(error){
-    showMessage(error.message,true);
+    showEmployeeMessage(error.message,true);
   }finally{
     loading = false;
     $("createBtn").disabled = false;
@@ -391,18 +419,13 @@ $("employeeRows").addEventListener("click",async event=>{
   if(!button) return;
 
   const uid = button.dataset.toggleEmployee;
-  const currentlyActive = button.dataset.active === "true";
-  const nextActive = !currentlyActive;
-
-  const employee = employees.find(x=>x.uid === uid);
+  const nextActive = button.dataset.active !== "true";
+  const employee = employees.find(x=>x.uid===uid);
   if(!employee) return;
 
-  const action = nextActive ? "Enable" : "Disable";
-
-  if(!confirm(`${action} ${employee.name}'s account?`)) return;
+  if(!confirm(`${nextActive?"Enable":"Disable"} ${employee.name}'s account?`)) return;
 
   button.disabled = true;
-  button.textContent = "Updating...";
 
   try{
     const result = await apiRequest(
@@ -413,18 +436,157 @@ $("employeeRows").addEventListener("click",async event=>{
       }
     );
 
-    showMessage(result.message || "Employee status updated.");
+    showEmployeeMessage(result.message || "Employee updated.");
     await loadEmployees();
 
   }catch(error){
-    showMessage(error.message,true);
+    showEmployeeMessage(error.message,true);
     button.disabled = false;
-    button.textContent = action;
   }
 });
 
-$("refreshBtn").addEventListener("click",loadEmployees);
-</script>
+$("taskForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(loading) return;
 
+  const type = $("taskType").value;
+  if(!type){
+    showTaskMessage("Select a task type.",true);
+    return;
+  }
+
+  const payload = {
+    type,
+    orderId:$("taskOrderId").value.trim(),
+    customerName:$("taskCustomerName").value.trim(),
+    details:$("taskDetails").value.trim()
+  };
+
+  loading = true;
+  $("createTaskBtn").disabled = true;
+  $("createTaskBtn").textContent = "Creating Task...";
+  showTaskMessage("");
+
+  try{
+    const result = await apiRequest("/api/admin/customer-care/tasks",{
+      method:"POST",
+      body:JSON.stringify(payload)
+    });
+
+    $("taskForm").reset();
+
+    const status = result.task?.status || "queued";
+
+    showTaskMessage(
+      status === "offered"
+        ? "Task created and offered to an Online employee."
+        : "Task created successfully. It is waiting in the queue for an available Online employee."
+    );
+
+    await loadTasks();
+
+  }catch(error){
+    showTaskMessage(error.message,true);
+  }finally{
+    loading = false;
+    $("createTaskBtn").disabled = false;
+    $("createTaskBtn").textContent = "Create & Assign Task";
+  }
+});
+
+const statusLabels = {
+  queued:"Queued",
+  offered:"Offered",
+  accepted:"Accepted",
+  in_progress:"In Progress",
+  completed:"Completed",
+  cancelled:"Cancelled"
+};
+
+async function loadTasks(){
+  $("taskListStatus").textContent = "Loading...";
+
+  try{
+    const data = await apiRequest("/api/admin/customer-care/tasks");
+    const tasks = Array.isArray(data.tasks) ? data.tasks : [];
+
+    if(!tasks.length){
+      $("taskRows").innerHTML =
+        '<tr><td colspan="5">No customer care tasks created yet.</td></tr>';
+    }else{
+      $("taskRows").innerHTML = tasks.map(task=>{
+        const status = task.status || "queued";
+        const canCancel = !["completed","cancelled"].includes(status);
+
+        return `
+          <tr>
+            <td>
+              <b>${escapeHTML(task.title || task.type)}</b>
+              <div class="task-details">ID: ${escapeHTML(task.id)}</div>
+            </td>
+            <td>
+              ${escapeHTML(task.customerName || "Not provided")}
+              <div class="task-details">Order: ${escapeHTML(task.orderId || "N/A")}</div>
+            </td>
+            <td>${escapeHTML(task.assignedEmployeeName || "Not assigned")}</td>
+            <td><span class="pill ${
+              status==="completed"?"online":
+              status==="cancelled"?"disabled":""
+            }">${escapeHTML(statusLabels[status] || status)}</span></td>
+            <td>
+              ${canCancel
+                ? `<button class="btn danger small" data-cancel-task="${escapeHTML(task.id)}">Cancel</button>`
+                : "—"}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    $("taskListStatus").textContent = tasks.length + " tasks";
+
+  }catch(error){
+    $("taskListStatus").textContent = "Could not load tasks";
+    $("taskRows").innerHTML =
+      `<tr><td colspan="5">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+$("taskRows").addEventListener("click",async event=>{
+  const button = event.target.closest("[data-cancel-task]");
+  if(!button) return;
+
+  const taskId = button.dataset.cancelTask;
+
+  if(!confirm("Cancel this customer care task?")) return;
+
+  button.disabled = true;
+  button.textContent = "Cancelling...";
+
+  try{
+    const result = await apiRequest(
+      "/api/admin/customer-care/tasks/" + encodeURIComponent(taskId) + "/cancel",
+      {method:"POST",body:JSON.stringify({})}
+    );
+
+    showTaskMessage(result.message || "Task cancelled.");
+    await loadTasks();
+
+  }catch(error){
+    showTaskMessage(error.message,true);
+    button.disabled = false;
+    button.textContent = "Cancel";
+  }
+});
+
+async function refreshAll(){
+  await Promise.allSettled([
+    loadEmployees(),
+    loadTasks()
+  ]);
+}
+
+$("refreshBtn").addEventListener("click",refreshAll);
+</script>
 </body>
 </html>

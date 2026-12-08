@@ -579,6 +579,143 @@ app.get(
   }
 );
 
+/* ---------------- CUSTOMER CARE REVIEWS ---------------- */
+
+// Customer submits one review for a completed call.
+// Call documents must be created by the future call system.
+// Required call fields: customerUid, employeeUid, employeeName, status.
+
+app.post(
+  "/api/customer-care/reviews",
+  authenticate,
+  async (req, res) => {
+    try {
+      const callId = String(req.body?.callId || "").trim();
+      const rating = Number(req.body?.rating);
+      const note = typeof req.body?.note === "string"
+        ? req.body.note.trim()
+        : "";
+
+      if (
+        !callId ||
+        callId.length > 150 ||
+        !Number.isInteger(rating) ||
+        rating < 1 ||
+        rating > 5 ||
+        note.length > 1000
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Enter a valid call ID, rating and note."
+        });
+      }
+
+      const callRef = db.collection("customerCareCalls").doc(callId);
+      const reviewRef = db.collection("customerCareReviews").doc(callId);
+
+      await db.runTransaction(async transaction => {
+        const callSnap = await transaction.get(callRef);
+
+        if (!callSnap.exists) {
+          const error = new Error("Call not found.");
+          error.status = 404;
+          throw error;
+        }
+
+        const call = callSnap.data();
+
+        if (call.customerUid !== req.user.uid) {
+          const error = new Error("You cannot review this call.");
+          error.status = 403;
+          throw error;
+        }
+
+        if (call.status !== "completed") {
+          const error = new Error("Only completed calls can be reviewed.");
+          error.status = 400;
+          throw error;
+        }
+
+        if (!call.employeeUid) {
+          const error = new Error("Call employee information is missing.");
+          error.status = 400;
+          throw error;
+        }
+
+        const existingReview = await transaction.get(reviewRef);
+
+        if (existingReview.exists) {
+          const error = new Error("You have already reviewed this call.");
+          error.status = 409;
+          throw error;
+        }
+
+        transaction.create(reviewRef, {
+          callId,
+          customerUid: req.user.uid,
+          employeeUid: call.employeeUid,
+          employeeName: String(call.employeeName || ""),
+          rating,
+          note,
+          createdAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: "Thank you! Your review has been submitted."
+      });
+
+    } catch (error) {
+      if (error.status) {
+        return res.status(error.status).json({
+          success: false,
+          message: error.message
+        });
+      }
+
+      console.error("Review submission failed:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Could not submit your review."
+      });
+    }
+  }
+);
+
+// Admin views customer reviews.
+
+app.get(
+  "/api/admin/customer-care/reviews",
+  authenticate,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const snap = await db.collection("customerCareReviews")
+        .orderBy("createdAt", "desc")
+        .limit(100)
+        .get();
+
+      res.json({
+        success: true,
+        reviews: snap.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }))
+      });
+
+    } catch (error) {
+      console.error("Review loading failed:", error.message);
+
+      res.status(500).json({
+        success: false,
+        message: "Could not load customer reviews."
+      });
+    }
+  }
+);
+
 /* ---------------- CASHFREE PAYMENT ---------------- */
 
 // Create a payment order using server-side product prices.
@@ -1063,6 +1200,7 @@ app.get(
         secureAdminAccess: "ready",
         customerCareEmployeeManagement: "ready",
         customerCarePresence: "ready",
+        customerCareReviews: "ready",
         automationFramework: "ready",
         supplierIntegrations: "awaiting_authorized_api",
         paymentIntegration: cashfreeConfigured()

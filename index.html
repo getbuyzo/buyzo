@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -110,7 +109,7 @@ header{padding:12px 4%;gap:12px}.logo{font-size:25px}
 </head>
 <body>
 
-<div class="demo">BUYZO · SHOP SMART. SAVE MORE.</div>
+<div class="demo">BUYZO · SHOP SMART. SAVE MORE. · SANDBOX PAYMENT TESTING</div>
 
 <header>
 <a class="logo" href="#"><span style="color:#282c3f">BUY</span><span>ZO</span></a>
@@ -339,7 +338,7 @@ let html=items.length?items.map(p=>`
 </div>`).join(""):"<p>Your bag is empty.</p>";
 html+=`<div class="total"><span>Total</span><span>₹${cartTotal().toLocaleString("en-IN")}</span></div>
 <button class="btn full" ${items.length?"":"disabled"} onclick="checkout()">CONTINUE TO CHECKOUT</button>
-<p class="notice">Demo checkout only. No payment is collected.</p>`;
+<p class="notice">Secure Cashfree Sandbox checkout. Test payments only.</p>`;
 openModal("Shopping Bag",html);
 }
 function showWishlist(){
@@ -379,7 +378,7 @@ ${isSignup?'<label>Full Name</label><input id="authName" required maxlength="70"
 <button class="btn full" id="authSubmit" type="submit">${isSignup?"CREATE ACCOUNT":"LOGIN"}</button>
 </form>
 <button class="btn secondary full" id="googleBtn">Continue with Google</button>
-<p class="notice">By continuing, you agree to use BUYZO's demo shopping service. Real payments are not enabled.</p>`);
+<p class="notice">BUYZO Sandbox payment testing is enabled. Real payments are not enabled.</p>`);
 $("authForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const btn=$("authSubmit");
@@ -445,45 +444,7 @@ $("profileMessage").textContent="Profile saved successfully.";
 });
 }
 
-function checkout(){
-if(!customer){showAuth();return;}
-if(!cartItems().length)return;
-const p=customerProfile||{};
-openModal("Checkout – Demo",`
-<form id="checkoutForm">
-<p><b>Delivery Details</b></p>
-<label>Full Name</label><input id="orderName" required value="${escapeHTML(p.name||customer.displayName||"")}">
-<label>Mobile Number</label><input id="orderPhone" required inputmode="numeric" maxlength="10" value="${escapeHTML(p.phone||"")}">
-<label>Full Delivery Address</label><textarea id="orderAddress" required maxlength="300" placeholder="House, street, area">${escapeHTML(p.address||"")}</textarea>
-<label>PIN Code</label><input id="orderPin" required inputmode="numeric" maxlength="6" value="${escapeHTML(p.pin||"")}" placeholder="6-digit PIN">
-<label>Payment Method</label><input value="Demo – Payment Disabled" disabled>
-<div class="total"><span>Order Total</span><span>₹${cartTotal().toLocaleString("en-IN")}</span></div>
-<div id="checkoutMessage" class="message"></div>
-<button class="btn full" id="placeOrderBtn" type="submit">PLACE DEMO ORDER</button>
-</form>
-<p class="notice">This creates a demo order record only. No payment, supplier fulfilment or delivery is initiated.</p>`);
-$("checkoutForm").addEventListener("submit",async e=>{
-e.preventDefault();
-const name=$("orderName").value.trim();
-const phone=$("orderPhone").value.trim();
-const address=$("orderAddress").value.trim();
-const pin=$("orderPin").value.trim();
-if(!/^[6-9]\d{9}$/.test(phone)){$("checkoutMessage").textContent="Enter a valid 10-digit mobile number.";return;}
-if(!/^\d{6}$/.test(pin)){$("checkoutMessage").textContent="Enter a valid 6-digit PIN code.";return;}
-const btn=$("placeOrderBtn");
-btn.disabled=true;btn.textContent="Placing demo order...";
-try{
-await window.BUYZO.placeOrder({name,phone,address,pin});
-cart=[];
-updateCounts();
-await persistCustomerData();
-openModal("Order Placed",`<h2 style="color:#16834a">Demo Order Created ✓</h2><p style="margin-top:12px">Your demo order has been saved to your BUYZO account.</p><p class="notice">No payment was taken. This is not a real purchase or shipment.</p><button class="btn full" onclick="showOrders()">VIEW MY ORDERS</button>`);
-}catch(error){
-$("checkoutMessage").textContent="Order could not be saved: "+error.message;
-btn.disabled=false;btn.textContent="PLACE DEMO ORDER";
-}
-});
-}
+/* Checkout is provided by payment.js */
 
 async function showOrders(){
 if(!customer){showAuth();return;}
@@ -496,14 +457,14 @@ const html=list.length?list.map(o=>`
 <div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHTML(o.orderNumber||o.id)}</b><span class="status">${escapeHTML(o.status||"Pending")}</span></div>
 <p style="margin:8px 0">${(o.items||[]).map(x=>escapeHTML(x.name)+" × "+Number(x.qty||1)).join("<br>")}</p>
 <b>Total: ₹${Number(o.total||0).toLocaleString("en-IN")}</b>
-<p style="color:#888;margin-top:6px">Demo order · Payment disabled</p>
+<p style="color:#888;margin-top:6px">${escapeHTML(o.paymentGateway||"Payment")} · ${escapeHTML(o.paymentStatus||"Pending")}</p>
 </div>`).join(""):"<p>You have no orders yet.</p>";
 openModal("My Orders",html);
 }catch(error){openModal("My Orders",`<p>Could not load orders: ${escapeHTML(error.message)}</p>`);}
 }
 
 function showInfo(title){
-openModal(title,`<p>${title} information for BUYZO will be published before the live store launch.</p><p class="notice">BUYZO is currently operating in demo mode.</p>`);
+openModal(title,`<p>${title} information for BUYZO will be published before the live store launch.</p><p class="notice">BUYZO is currently operating in sandbox testing mode.</p>`);
 }
 
 function persistCustomerData(){
@@ -540,6 +501,8 @@ window.cartTotal=cartTotal;
 window.getCustomer=()=>customer;
 window.setFirebaseProducts=setFirebaseProducts;
 window.setFirebaseError=setFirebaseError;
+window.openModal=openModal;
+window.closeModal=closeModal;
 
 renderProducts();
 updateCounts();
@@ -725,6 +688,8 @@ const items=snapshot.docs.map(item=>({...item.data(),id:item.id}));
 window.setFirebaseProducts(items);
 },error=>window.setFirebaseError(error));
 </script>
+
+<script type="module" src="./payment.js"></script>
 
 </body>
 </html>

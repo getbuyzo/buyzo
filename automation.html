@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUYZO Automation Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fb;color:#24283b;font-family:Arial,sans-serif;padding:18px}
+main{max-width:1000px;margin:25px auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:25px}
+.card{background:white;border:1px solid #e9eaf0;border-radius:10px;padding:18px;margin:15px 0}
+button,.link{border:0;border-radius:6px;padding:11px 15px;background:#ff3f6c;color:white;font-weight:bold;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5}
+.status{background:#f6f7fb;padding:12px;border-radius:6px;margin:8px 0;font-size:14px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.item{border-bottom:1px solid #eee;padding:12px 0;font-size:14px}
+small{color:#777}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #eee;font-size:13px}
+th{color:#777}
+.tablewrap{overflow:auto}
+.good{color:#16834a}
+.bad{color:#d33}
+.empty{text-align:center;color:#777;padding:20px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.grid{grid-template-columns:1fr}body{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>BUYZO Automation</h1>
+    <small>Secure Admin Dashboard</small>
+  </div>
+  <div class="actions">
+    <a class="link" href="./admin.html">Admin Panel</a>
+    <button id="refresh" disabled>Refresh</button>
+    <button id="logout" style="display:none">Logout</button>
+  </div>
+</header>
+
+<section class="card">
+  <h3>Admin Account</h3>
+  <div id="account" class="status">Checking login...</div>
+  <button id="login" style="display:none">Login with Google</button>
+</section>
+
+<div id="dashboard" style="display:none">
+  <section class="card">
+    <h3>System Status</h3>
+    <div class="grid">
+      <div class="item">Backend: <b id="backend">Loading...</b></div>
+      <div class="item">Firebase: <b id="firebase">Loading...</b></div>
+      <div class="item">Authentication: <b id="authentication">Loading...</b></div>
+      <div class="item">Secure Admin: <b id="secureAdmin">Loading...</b></div>
+      <div class="item">Scheduled Tasks: <b id="scheduled">Loading...</b></div>
+      <div class="item">Supplier APIs: <b id="suppliers">Loading...</b></div>
+      <div class="item">Payments: <b id="payments">Loading...</b></div>
+      <div class="item">Order Management: <b>Manual</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Automation Run History</h3>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Task</th><th>Status</th><th>Date & Time</th></tr>
+        </thead>
+        <tbody id="runs">
+          <tr><td colspan="3" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Daily Summary Reports</h3>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Total Orders</th><th>Total Products</th></tr>
+        </thead>
+        <tbody id="reports">
+          <tr><td colspan="3" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p><small>Reports show database counts, not sales or profit calculations. Order Management remains manual.</small></p>
+</div>
+
+<p id="message"></p>
+</main>
+
+<script type="module">
+import {auth,db,BACKEND_URL} from "./firebase.js";
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  doc,getDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+
+function message(text,color="#24283b"){
+  $("message").textContent=text;
+  $("message").style.color=color;
+}
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[c]);
+}
+
+function formatDate(value){
+  if(!value) return "—";
+  let date;
+  if(value._seconds) date=new Date(value._seconds*1000);
+  else if(value.seconds) date=new Date(value.seconds*1000);
+  else date=new Date(value);
+  if(Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});
+}
+
+async function api(path){
+  const user=auth.currentUser;
+  if(!user) throw new Error("Please login first.");
+
+  const token=await user.getIdToken();
+  const response=await fetch(BACKEND_URL+path,{
+    headers:{
+      "Authorization":"Bearer "+token
+    }
+  });
+
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.message || "Request failed.");
+  return data;
+}
+
+async function loadDashboard(){
+  $("refresh").disabled=true;
+  message("Loading dashboard...");
+
+  try{
+    const [status,runs,reports]=await Promise.all([
+      api("/api/admin/status"),
+      api("/api/admin/automation-runs"),
+      api("/api/admin/automation-reports")
+    ]);
+
+    const a=status.automations || {};
+
+    $("backend").textContent=status.backend || "Unknown";
+    $("firebase").textContent=status.firebase ? "Connected" : "Disconnected";
+    $("authentication").textContent=a.authentication || "Unknown";
+    $("secureAdmin").textContent=a.secureAdminAccess || "Unknown";
+    $("scheduled").textContent=a.scheduledTasks || "Unknown";
+    $("suppliers").textContent=a.supplierIntegrations || "Unknown";
+    $("payments").textContent=a.paymentIntegration || "Unknown";
+
+    $("runs").innerHTML=runs.runs.length
+      ? runs.runs.map(item=>`
+        <tr>
+          <td>${safe(item.task)}</td>
+          <td class="${item.status==="success"?"good":"bad"}">${safe(item.status)}</td>
+          <td>${safe(formatDate(item.executedAt))}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="3" class="empty">No automation runs yet.</td></tr>';
+
+    $("reports").innerHTML=reports.reports.length
+      ? reports.reports.map(item=>`
+        <tr>
+          <td>${safe(item.date)}</td>
+          <td>${Number(item.orderCount)||0}</td>
+          <td>${Number(item.productCount)||0}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="3" class="empty">No daily reports yet.</td></tr>';
+
+    message("Dashboard updated successfully.","#16834a");
+  }catch(error){
+    message("Dashboard error: "+error.message,"#d33");
+  }finally{
+    $("refresh").disabled=false;
+  }
+}
+
+onAuthStateChanged(auth,async user=>{
+  $("dashboard").style.display="none";
+  $("refresh").disabled=true;
+  $("logout").style.display="none";
+
+  if(!user){
+    $("account").textContent="Please login with your authorized admin account.";
+    $("login").style.display="inline-block";
+    return;
+  }
+
+  $("login").style.display="none";
+  $("account").textContent="Checking admin permissions...";
+
+  try{
+    const snap=await getDoc(doc(db,"admins",user.uid));
+
+    if(!snap.exists() || snap.data().role!=="admin"){
+      $("account").textContent="Access denied: Not an authorized admin.";
+      return;
+    }
+
+    $("account").textContent="Admin verified: "+user.email;
+    $("dashboard").style.display="block";
+    $("logout").style.display="inline-block";
+    await loadDashboard();
+  }catch(error){
+    $("account").textContent="Admin verification failed: "+error.message;
+  }
+});
+
+$("login").addEventListener("click",async()=>{
+  try{
+    await signInWithPopup(auth,new GoogleAuthProvider());
+  }catch(error){
+    $("account").textContent="Login failed: "+error.message;
+  }
+});
+
+$("logout").addEventListener("click",()=>signOut(auth));
+$("refresh").addEventListener("click",loadDashboard);
+</script>
+</body>
+</html>

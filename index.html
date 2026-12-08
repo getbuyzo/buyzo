@@ -33,7 +33,6 @@ nav a:hover{color:var(--pink)}
 .btn:hover{opacity:.88}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.secondary{background:white;color:var(--dark);border:1px solid #ddd}
-.btn.danger{background:#d93636}
 .section{padding:28px 5%}
 .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .section-title h2{font-size:21px}
@@ -200,8 +199,6 @@ let customer=null;
 let customerProfile={};
 let orders=[];
 let productsLoaded=false;
-let firebaseReady=false;
-let customerDocReady=false;
 
 const $=id=>document.getElementById(id);
 
@@ -271,6 +268,15 @@ $("wishCount").textContent=wishlist.length;
 function updateAccountText(){
 $("accountText").textContent=customer?(customer.displayName||customer.email||"Account").split(" ")[0]:"Login";
 }
+function setCustomerSession(user,profile,savedCart,savedWishlist){
+customer=user||null;
+customerProfile=profile||{};
+cart=Array.isArray(savedCart)?savedCart:[];
+wishlist=Array.isArray(savedWishlist)?savedWishlist:[];
+updateAccountText();
+updateCounts();
+renderProducts();
+}
 function openModal(title,html){
 $("modalTitle").textContent=title;
 $("modalContent").innerHTML=html;
@@ -312,7 +318,6 @@ updateCounts();
 persistCustomerData();
 showCart();
 }
-
 function cartItems(){
 return cart.map(x=>{
 const p=products.find(y=>String(y.id)===String(x.id));
@@ -502,7 +507,7 @@ openModal(title,`<p>${title} information for BUYZO will be published before the 
 }
 
 function persistCustomerData(){
-if(!customer||!firebaseReady)return Promise.resolve();
+if(!customer||!window.BUYZO)return Promise.resolve();
 return window.BUYZO.saveCustomerData({cart,wishlist});
 }
 
@@ -526,22 +531,13 @@ console.error("BUYZO Firebase error:",error);
 }
 
 $("searchInput").addEventListener("input",renderProducts);
-window.addCart=addCart;
-window.toggleWish=toggleWish;
-window.showCart=showCart;
-window.showWishlist=showWishlist;
-window.openAccount=openAccount;
-window.showAuth=showAuth;
-window.showProfile=showProfile;
-window.showOrders=showOrders;
-window.checkout=checkout;
-window.closeModal=closeModal;
-window.logoutCustomer=logoutCustomer;
-window.removeCart=removeCart;
-window.changeQty=changeQty;
-window.filterCategory=filterCategory;
-window.sortProducts=sortProducts;
-window.showInfo=showInfo;
+window.setCustomerSession=setCustomerSession;
+window.updateAccountText=updateAccountText;
+window.updateCounts=updateCounts;
+window.renderProducts=renderProducts;
+window.cartItems=cartItems;
+window.cartTotal=cartTotal;
+window.getCustomer=()=>customer;
 window.setFirebaseProducts=setFirebaseProducts;
 window.setFirebaseError=setFirebaseError;
 
@@ -573,7 +569,6 @@ serverTimestamp,
 onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-let unsubscribeProducts=null;
 let currentCustomer=null;
 
 const customerRef=()=>doc(db,"customers",currentCustomer.uid);
@@ -582,54 +577,62 @@ async function loadCustomerData(user){
 currentCustomer=user;
 const ref=doc(db,"customers",user.uid);
 const snap=await getDoc(ref);
+let data;
+
 if(snap.exists()){
-const data=snap.data();
-window.customerProfile=data.profile||{};
-window.cart=Array.isArray(data.cart)?data.cart:[];
-window.wishlist=Array.isArray(data.wishlist)?data.wishlist:[];
+data=snap.data();
 }else{
-window.customerProfile={name:user.displayName||"",phone:"",address:"",pin:""};
-window.cart=window.cart||[];
-window.wishlist=window.wishlist||[];
+data={
+profile:{name:user.displayName||"",phone:"",address:"",pin:""},
+cart:[],
+wishlist:[]
+};
 await setDoc(ref,{
-profile:window.customerProfile,
-cart:window.cart,
-wishlist:window.wishlist,
+...data,
 email:user.email||"",
 updatedAt:serverTimestamp()
-},{merge:true});
+});
 }
-window.customer=user;
-window.updateAccountText?.();
-window.updateCounts?.();
-window.renderProducts?.();
+
+window.setCustomerSession(
+user,
+data.profile||{},
+data.cart||[],
+data.wishlist||[]
+);
 }
 
 async function saveCustomerData(data){
 if(!currentCustomer)throw new Error("Please login first.");
 await setDoc(customerRef(),{
 email:currentCustomer.email||"",
-cart:Array.isArray(data.cart)?data.cart:window.cart,
-wishlist:Array.isArray(data.wishlist)?data.wishlist:window.wishlist,
+cart:Array.isArray(data.cart)?data.cart:[],
+wishlist:Array.isArray(data.wishlist)?data.wishlist:[],
 updatedAt:serverTimestamp()
 },{merge:true});
 }
+
 async function saveProfile(profile){
 if(!currentCustomer)throw new Error("Please login first.");
 await updateProfile(currentCustomer,{displayName:profile.name});
-window.customer=currentCustomer;
-window.customerProfile=profile;
 await setDoc(customerRef(),{
 email:currentCustomer.email||"",
 profile,
 updatedAt:serverTimestamp()
 },{merge:true});
-window.updateAccountText?.();
+window.setCustomerSession(
+currentCustomer,
+profile,
+undefined,
+undefined
+);
 }
+
 async function placeOrder(details){
 if(!currentCustomer)throw new Error("Please login first.");
 const items=window.cartItems();
 if(!items.length)throw new Error("Your bag is empty.");
+
 const orderItems=items.map(p=>({
 productId:String(p.id),
 name:String(p.name||"Product"),
@@ -638,6 +641,7 @@ qty:Number(p.qty)||1
 }));
 const total=orderItems.reduce((sum,p)=>sum+p.price*p.qty,0);
 const orderNumber="BZ-"+Date.now().toString().slice(-10);
+
 await addDoc(collection(db,"orders"),{
 orderNumber,
 userId:currentCustomer.uid,
@@ -652,14 +656,15 @@ status:"Pending",
 paymentStatus:"Demo – Not Paid",
 createdAt:serverTimestamp()
 });
+
 await saveProfile({
-...window.customerProfile,
 name:details.name,
 phone:details.phone,
 address:details.address,
 pin:details.pin
 });
 }
+
 async function getOrders(){
 if(!currentCustomer)throw new Error("Please login first.");
 const q=query(collection(db,"orders"),where("userId","==",currentCustomer.uid));
@@ -670,6 +675,7 @@ const tb=b.createdAt?.toMillis?.()||0;
 return tb-ta;
 });
 }
+
 async function signup(email,password,name){
 const credential=await createUserWithEmailAndPassword(auth,email,password);
 await updateProfile(credential.user,{displayName:name});
@@ -681,6 +687,7 @@ wishlist:[],
 updatedAt:serverTimestamp()
 });
 }
+
 async function login(email,password){
 await signInWithEmailAndPassword(auth,email,password);
 }
@@ -688,39 +695,35 @@ async function google(){
 const provider=new GoogleAuthProvider();
 await signInWithPopup(auth,provider);
 }
-async function logout(){await signOut(auth);}
+async function logout(){
+await signOut(auth);
+}
 
-window.BUYZO={signup,login,google,logout,saveCustomerData,saveProfile,placeOrder,getOrders};
-window.cartItems=()=>{
-return window.cart.map(x=>{
-const p=window.products?.find(y=>String(y.id)===String(x.id));
-return p?{...p,qty:x.qty}:null;
-}).filter(Boolean);
+window.BUYZO={
+signup,login,google,logout,
+saveCustomerData,saveProfile,
+placeOrder,getOrders
 };
 
 onAuthStateChanged(auth,async user=>{
-currentCustomer=null;
 if(user){
 try{
 await loadCustomerData(user);
 }catch(error){
 console.error("Customer data load failed:",error);
-alert("Account data could not load. Check Firestore security rules.");
+window.setCustomerSession(user,{},[],[]);
+alert("Account data could not load. Please check Firestore Rules.");
 }
 }else{
-window.customer=null;
-window.customerProfile={};
-window.updateAccountText?.();
+currentCustomer=null;
+window.setCustomerSession(null,{},[],[]);
 }
 });
 
-try{
-unsubscribeProducts=onSnapshot(collection(db,"products"),snapshot=>{
+onSnapshot(collection(db,"products"),snapshot=>{
 const items=snapshot.docs.map(item=>({...item.data(),id:item.id}));
-window.products=items;
 window.setFirebaseProducts(items);
 },error=>window.setFirebaseError(error));
-}catch(error){window.setFirebaseError(error);}
 </script>
 
 </body>

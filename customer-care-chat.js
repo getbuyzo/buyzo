@@ -30,44 +30,44 @@ module.exports = function registerCustomerCareChatRoutes({
     return adminUid + "__" + staffUid;
   }
 
-  // Link older employee records that do not have createdBy.
-  async function linkLegacyEmployee(adminUid, staffUid, staff) {
-    if (staff.createdBy && staff.createdBy !== adminUid) {
-      fail("You cannot access this employee's chat.", 403);
+  async function getStaffForAdmin(adminUid, staffUid) {
+    const ref = db.collection(STAFF).doc(staffUid);
+    const snap = await ref.get();
+
+    if (!snap.exists) {
+      fail("Employee not found.", 404);
     }
 
+    const staff = snap.data();
+    let chatAdminUid = staff.createdBy || adminUid;
+
+    // Only legacy records without an owner are linked.
+    // Existing ownership is never changed.
     if (!staff.createdBy) {
-      await db.collection(STAFF).doc(staffUid).update({
+      await ref.update({
         createdBy: adminUid,
         updatedAt: admin.firestore.FieldValue.serverTimestamp()
       });
 
       staff.createdBy = adminUid;
+      chatAdminUid = adminUid;
     }
 
-    return staff;
-  }
-
-  async function getStaffForAdmin(adminUid, staffUid) {
-    const ref = db.collection(STAFF).doc(staffUid);
-    const snap = await ref.get();
-
-    if (!snap.exists) fail("Employee not found.", 404);
-
-    const staff = await linkLegacyEmployee(
-      adminUid,
-      staffUid,
-      snap.data()
-    );
-
-    return { ref, staff };
+    return {
+      ref,
+      staff,
+      chatAdminUid
+    };
   }
 
   async function getStaffAdmin(staffUid) {
-    const ref = db.collection(STAFF).doc(staffUid);
-    const snap = await ref.get();
+    const snap = await db.collection(STAFF)
+      .doc(staffUid)
+      .get();
 
-    if (!snap.exists) fail("Employee not found.", 404);
+    if (!snap.exists) {
+      fail("Employee not found.", 404);
+    }
 
     const staff = snap.data();
 
@@ -76,7 +76,8 @@ module.exports = function registerCustomerCareChatRoutes({
     }
 
     const adminSnap = await db.collection("admins")
-      .doc(staff.createdBy).get();
+      .doc(staff.createdBy)
+      .get();
 
     if (!adminSnap.exists || adminSnap.data().role !== "admin") {
       fail("Linked Admin account not found.", 403);
@@ -139,7 +140,12 @@ module.exports = function registerCustomerCareChatRoutes({
     };
   }
 
-  async function getMessages(adminUid, staffUid, readerUid) {
+  async function getMessages(
+    adminUid,
+    staffUid,
+    readerUid,
+    readerRole
+  ) {
     const ref = db.collection(CHATS)
       .doc(chatId(adminUid, staffUid));
 
@@ -161,13 +167,14 @@ module.exports = function registerCustomerCareChatRoutes({
         batch.update(doc.ref, {
           readBy: admin.firestore.FieldValue.arrayUnion(readerUid)
         });
+
         changed = true;
       }
     });
 
     if (changed) {
       batch.set(ref, {
-        ...(readerUid === adminUid
+        ...(readerRole === "admin"
           ? { unreadAdmin: 0 }
           : { unreadStaff: 0 }),
         updatedAt: admin.firestore.FieldValue.serverTimestamp()
@@ -182,8 +189,8 @@ module.exports = function registerCustomerCareChatRoutes({
     }));
   }
 
-  // ADMIN: List all employees, including offline employees.
-  // Legacy records without createdBy are linked to this Admin.
+  // ADMIN: Show all employees, including offline and employees
+  // created by another Admin. Never change existing ownership.
   app.get(
     "/api/admin/customer-care/chat",
     authenticate,
@@ -198,23 +205,21 @@ module.exports = function registerCustomerCareChatRoutes({
       for (const doc of staffSnap.docs) {
         const staff = doc.data();
 
-        if (
-          staff.createdBy &&
-          staff.createdBy !== req.user.uid
-        ) {
-          continue;
-        }
+        let chatAdminUid = staff.createdBy || req.user.uid;
 
+        // Link only legacy records with no createdBy.
         if (!staff.createdBy) {
           await doc.ref.update({
             createdBy: req.user.uid,
             updatedAt:
               admin.firestore.FieldValue.serverTimestamp()
           });
+
+          chatAdminUid = req.user.uid;
         }
 
         const chatSnap = await db.collection(CHATS)
-          .doc(chatId(req.user.uid, doc.id))
+          .doc(chatId(chatAdminUid, doc.id))
           .get();
 
         const chat = chatSnap.exists ? chatSnap.data() : {};
@@ -253,15 +258,16 @@ module.exports = function registerCustomerCareChatRoutes({
     authenticate,
     requireAdmin,
     route(async (req, res) => {
-      const { staff } = await getStaffForAdmin(
+      const { staff, chatAdminUid } = await getStaffForAdmin(
         req.user.uid,
         req.params.staffUid
       );
 
       const messages = await getMessages(
-        req.user.uid,
+        chatAdminUid,
         req.params.staffUid,
-        req.user.uid
+        req.user.uid,
+        "admin"
       );
 
       res.json({
@@ -281,13 +287,13 @@ module.exports = function registerCustomerCareChatRoutes({
     authenticate,
     requireAdmin,
     route(async (req, res) => {
-      await getStaffForAdmin(
+      const { chatAdminUid } = await getStaffForAdmin(
         req.user.uid,
         req.params.staffUid
       );
 
       const result = await sendMessage(
-        req.user.uid,
+        chatAdminUid,
         req.params.staffUid,
         req.user.uid,
         "admin",
@@ -309,7 +315,8 @@ module.exports = function registerCustomerCareChatRoutes({
       const messages = await getMessages(
         adminUid,
         req.user.uid,
-        req.user.uid
+        req.user.uid,
+        "employee"
       );
 
       res.json({

@@ -9,21 +9,22 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--pink:#ff3f6c;--dark:#282c3f;--muted:#777;--bg:#f8f8fa}
 body{font-family:Arial,sans-serif;color:var(--dark);background:white}
-button,input{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
 a{text-decoration:none;color:inherit}
 .demo{text-align:center;background:#fff3cf;color:#765900;padding:8px;font-size:12px;font-weight:bold}
-header{height:72px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;gap:22px;background:white;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0000000d}
-.logo{font-size:30px;font-weight:900;white-space:nowrap}
+header{min-height:72px;padding:12px 5%;display:flex;align-items:center;justify-content:space-between;gap:18px;background:white;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0000000d;flex-wrap:wrap}
+.logo{font-size:29px;font-weight:900;white-space:nowrap}
 .logo span{color:#f5bd16}
-nav{display:flex;gap:22px;font-size:13px;font-weight:bold}
+nav{display:flex;gap:20px;font-size:12px;font-weight:bold}
 nav a:hover{color:var(--pink)}
 .search{display:flex;background:#f5f5f6;border-radius:5px;padding:11px 13px;flex:1;max-width:380px}
 .search input{border:0;outline:0;background:transparent;width:100%;font-size:13px}
-.header-actions{display:flex;gap:18px;align-items:center;font-size:12px;font-weight:bold}
+.header-actions{display:flex;gap:14px;align-items:center;font-size:12px;font-weight:bold}
 .header-actions button{border:0;background:none;color:var(--dark);font-weight:bold}
 .count{background:var(--pink);color:white;border-radius:20px;padding:2px 6px;font-size:10px}
-.hero{margin:25px auto;width:90%;min-height:300px;border-radius:8px;background:linear-gradient(110deg,#fff0f5,#f1f1ff);display:flex;align-items:center;justify-content:space-between;padding:45px 8%;overflow:hidden}
+.connection{font-size:11px;text-align:center;padding:7px;background:#f8f8fa;color:#777}
+.hero{margin:25px auto;width:90%;min-height:290px;border-radius:8px;background:linear-gradient(110deg,#fff0f5,#f1f1ff);display:flex;align-items:center;justify-content:space-between;padding:40px 8%;overflow:hidden}
 .hero small{color:var(--pink);font-weight:bold;letter-spacing:2px}
 .hero h1{font-size:clamp(32px,5vw,55px);margin:15px 0;line-height:1.1}
 .hero p{color:#666;margin-bottom:22px}
@@ -31,14 +32,16 @@ nav a:hover{color:var(--pink)}
 .btn{background:var(--pink);color:white;border:0;border-radius:4px;padding:13px 22px;font-weight:bold}
 .btn:hover{opacity:.88}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.section{padding:30px 5%}
+.btn.secondary{background:white;color:var(--dark);border:1px solid #ddd}
+.btn.danger{background:#d93636}
+.section{padding:28px 5%}
 .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .section-title h2{font-size:21px}
 .section-title small{color:var(--muted)}
-.categories{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.category{background:#f7f7f8;border-radius:7px;text-align:center;padding:22px 8px;cursor:pointer;border:2px solid transparent}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.category{background:#f7f7f8;border-radius:7px;text-align:center;padding:20px 8px;cursor:pointer;border:2px solid transparent}
 .category:hover,.category.selected{border-color:var(--pink);background:#fff5f7}
-.category .emoji{font-size:35px;margin-bottom:10px}
+.category .emoji{font-size:32px;margin-bottom:8px}
 .category b{font-size:13px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .toolbar button{background:white;border:1px solid #e5e5e5;padding:9px 15px;border-radius:20px;font-size:12px}
@@ -68,36 +71,37 @@ footer a{display:block;color:#ccc;font-size:12px;margin:9px 0}
 .copyright{border-top:1px solid #ffffff22;margin-top:25px;padding-top:18px;text-align:center;font-size:11px;color:#bbb}
 .overlay{position:fixed;inset:0;background:#0008;z-index:30;display:none;justify-content:center;align-items:center;padding:15px}
 .overlay.show{display:flex}
-.modal{background:white;border-radius:10px;padding:23px;width:100%;max-width:430px;max-height:85vh;overflow:auto}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal{background:white;border-radius:10px;padding:23px;width:100%;max-width:480px;max-height:88vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .close{border:0;background:none;font-size:25px}
-.modal input{width:100%;padding:12px;border:1px solid #ddd;border-radius:5px;margin:8px 0 14px;outline-color:var(--pink)}
+.modal label{display:block;font-size:12px;font-weight:bold;margin:9px 0 5px}
+.modal input,.modal textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:5px;margin:0 0 10px;outline-color:var(--pink)}
+.modal textarea{min-height:70px;resize:vertical}
 .cart-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee;font-size:13px}
-.cart-item button{border:0;background:none;color:var(--pink)}
+.cart-item button{border:0;background:none;color:var(--pink);margin-top:6px}
 .total{display:flex;justify-content:space-between;font-weight:bold;padding:18px 0}
-.full{width:100%}
+.full{width:100%;margin-top:8px}
 .notice{font-size:11px;color:#888;line-height:1.6;margin-top:12px}
-.connection{font-size:11px;text-align:center;padding:6px;background:#f8f8fa;color:#777}
-@media(max-width:850px){
-header{padding:0 3%;gap:12px}
-nav{display:none}
-.products{grid-template-columns:repeat(3,1fr)}
-}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tabs button{flex:1;padding:10px;border:1px solid #ddd;background:white;border-radius:5px}
+.tabs button.active{background:var(--dark);color:white}
+.account-links{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.account-links button{padding:12px;background:#f7f7f8;border:1px solid #eee;border-radius:5px;font-weight:bold}
+.message{font-size:12px;color:#d33;margin:8px 0;line-height:1.5}
+.order-card{border:1px solid #eee;border-radius:7px;padding:13px;margin:10px 0;font-size:12px}
+.status{display:inline-block;background:#fff1d4;color:#8a6500;padding:5px 9px;border-radius:20px;font-weight:bold}
+@media(max-width:850px){nav{display:none}.products{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){
-header{height:auto;min-height:65px;flex-wrap:wrap;padding:12px 4%}
-.logo{font-size:25px}
+header{padding:12px 4%;gap:12px}.logo{font-size:25px}
 .search{order:3;max-width:none;flex-basis:100%}
-.header-actions{gap:12px}
+.header-actions{gap:10px;font-size:11px}
 .hero{width:92%;min-height:220px;padding:25px 6%}
-.hero-art{font-size:70px}
-.hero h1{font-size:29px}
-.section{padding:24px 4%}
+.hero-art{font-size:70px}.hero h1{font-size:29px}
+.section{padding:23px 4%}
 .categories{grid-template-columns:repeat(3,1fr);gap:8px}
-.category{padding:15px 5px}
-.category .emoji{font-size:27px}
+.category{padding:14px 5px}.category .emoji{font-size:27px}
 .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.product img{height:160px}
-.product-info{padding:9px}
+.product img{height:160px}.product-info{padding:9px}
 .product h3{font-size:12px}
 .benefits{grid-template-columns:1fr}
 .footer-grid{grid-template-columns:1fr 1fr}
@@ -111,22 +115,19 @@ header{height:auto;min-height:65px;flex-wrap:wrap;padding:12px 4%}
 
 <header>
 <a class="logo" href="#"><span style="color:#282c3f">BUY</span><span>ZO</span></a>
-
 <nav>
 <a href="#products">NEW ARRIVALS</a>
 <a href="#categories">CATEGORIES</a>
 <a href="#products">SHOP</a>
 </nav>
-
 <div class="search">
 <span>⌕</span>
-<input id="searchInput" type="search" placeholder="Search for products, brands and more..." oninput="renderProducts()">
+<input id="searchInput" type="search" placeholder="Search products, brands and more...">
 </div>
-
 <div class="header-actions">
 <button onclick="showWishlist()">♡ Wishlist <span class="count" id="wishCount">0</span></button>
 <button onclick="showCart()">🛍 Bag <span class="count" id="cartCount">0</span></button>
-<button onclick="openLogin()">👤 <span id="accountText">Profile</span></button>
+<button onclick="openAccount()">👤 <span id="accountText">Login</span></button>
 </div>
 </header>
 
@@ -143,11 +144,7 @@ header{height:auto;min-height:65px;flex-wrap:wrap;padding:12px 4%}
 </section>
 
 <section class="section" id="categories">
-<div class="section-title">
-<h2>SHOP BY CATEGORY</h2>
-<small>Find what you love</small>
-</div>
-
+<div class="section-title"><h2>SHOP BY CATEGORY</h2><small>Find what you love</small></div>
 <div class="categories">
 <div class="category selected" onclick="filterCategory('All',this)"><div class="emoji">✨</div><b>All</b></div>
 <div class="category" onclick="filterCategory('Fashion',this)"><div class="emoji">👕</div><b>Fashion</b></div>
@@ -159,20 +156,13 @@ header{height:auto;min-height:65px;flex-wrap:wrap;padding:12px 4%}
 </section>
 
 <section class="section" id="products">
-<div class="section-title">
-<h2>POPULAR PICKS</h2>
-<small id="resultCount">Loading products...</small>
-</div>
-
+<div class="section-title"><h2>POPULAR PICKS</h2><small id="resultCount">Loading products...</small></div>
 <div class="toolbar">
 <button class="active" onclick="sortProducts('default',this)">Recommended</button>
 <button onclick="sortProducts('low',this)">Price: Low to High</button>
 <button onclick="sortProducts('high',this)">Price: High to Low</button>
 </div>
-
-<div class="products" id="productGrid">
-<div class="empty">Loading BUYZO products...</div>
-</div>
+<div class="products" id="productGrid"><div class="empty">Loading BUYZO products...</div></div>
 </section>
 
 <section class="section">
@@ -186,32 +176,16 @@ header{height:auto;min-height:65px;flex-wrap:wrap;padding:12px 4%}
 
 <footer>
 <div class="footer-grid">
-<div>
-<div class="logo" style="color:white">BUY<span>ZO</span></div>
-<p>Shop Smart. Save More.<br>Your shopping destination.</p>
-</div>
-<div>
-<h3>QUICK LINKS</h3>
-<a href="#products">Shop Products</a>
-<a href="#categories">Categories</a>
-<a href="admin.html">Admin Panel</a>
-</div>
-<div>
-<h3>HELP & SUPPORT</h3>
-<a href="#" onclick="demoMessage();return false">Contact Us</a>
-<a href="#" onclick="demoMessage();return false">Privacy Policy</a>
-<a href="#" onclick="demoMessage();return false">Terms & Conditions</a>
-</div>
+<div><div class="logo" style="color:white">BUY<span>ZO</span></div><p>Shop Smart. Save More.<br>Your shopping destination.</p></div>
+<div><h3>QUICK LINKS</h3><a href="#products">Shop Products</a><a href="#categories">Categories</a><a href="admin.html">Admin Panel</a></div>
+<div><h3>HELP & SUPPORT</h3><a href="#" onclick="showInfo('Contact Us');return false">Contact Us</a><a href="#" onclick="showInfo('Privacy Policy');return false">Privacy Policy</a><a href="#" onclick="showInfo('Terms & Conditions');return false">Terms & Conditions</a></div>
 </div>
 <div class="copyright">BUYZO · © 2026 BUYZO · Shop Smart. Save More.</div>
 </footer>
 
 <div class="overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
 <div class="modal">
-<div class="modal-head">
-<h3 id="modalTitle">BUYZO</h3>
-<button class="close" onclick="closeModal()">×</button>
-</div>
+<div class="modal-head"><h3 id="modalTitle">BUYZO</h3><button class="close" onclick="closeModal()">×</button></div>
 <div id="modalContent"></div>
 </div>
 </div>
@@ -223,71 +197,58 @@ let sortMode="default";
 let cart=[];
 let wishlist=[];
 let customer=null;
+let customerProfile={};
+let orders=[];
 let productsLoaded=false;
+let firebaseReady=false;
+let customerDocReady=false;
+
+const $=id=>document.getElementById(id);
 
 function escapeHTML(value){
-return String(value ?? "").replace(/[&<>"']/g,char=>({
+return String(value??"").replace(/[&<>"']/g,char=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[char]));
 }
 
 function renderProducts(){
-const q=document.getElementById("searchInput").value.toLowerCase().trim();
-
+const q=$("searchInput").value.toLowerCase().trim();
 let list=products.filter(p=>
-(p.active!==false)&&
+p.active!==false&&
 (category==="All"||String(p.category||"")===category)&&
-(
-String(p.name||"").toLowerCase().includes(q)||
+(String(p.name||"").toLowerCase().includes(q)||
 String(p.category||"").toLowerCase().includes(q)||
 String(p.desc||"").toLowerCase().includes(q)||
-String(p.supplier||"").toLowerCase().includes(q)
-)
+String(p.supplier||"").toLowerCase().includes(q))
 );
-
 if(sortMode==="low")list.sort((a,b)=>Number(a.price||0)-Number(b.price||0));
 if(sortMode==="high")list.sort((a,b)=>Number(b.price||0)-Number(a.price||0));
-
-document.getElementById("resultCount").textContent=list.length+" products";
-
-const grid=document.getElementById("productGrid");
-
+$("resultCount").textContent=list.length+" products";
+const grid=$("productGrid");
 if(!list.length){
-grid.innerHTML=productsLoaded
-?'<div class="empty">No products found. Try another search.</div>'
-:'<div class="empty">Loading BUYZO products...</div>';
+grid.innerHTML=productsLoaded?'<div class="empty">No products found. Try another search.</div>':'<div class="empty">Loading products...</div>';
 return;
 }
-
 grid.innerHTML=list.map(p=>{
 const id=String(p.id);
 const name=escapeHTML(p.name||"Product");
-const desc=escapeHTML(p.desc||"");
 const price=Number(p.price)||0;
 const old=Number(p.old)||0;
-const color=String(p.color||"f5f5f5").replace(/[^a-fA-F0-9]/g,"")||"f5f5f5";
-const discount=old>price&&old>0?Math.round((1-price/old)*100):0;
 const image=p.image||p.imageUrl||"";
-
 const imageHTML=image
 ?`<img src="${escapeHTML(image)}" alt="${name}" onerror="this.style.display='none'">`
-:`<img src="https://placehold.co/500x400/${color}/333?text=${encodeURIComponent(String(p.name||"Product"))}" alt="${name}" onerror="this.style.display='none'">`;
-
-return `
-<div class="product">
+:`<img src="https://placehold.co/500x400/f5f5f5/333?text=BUYZO" alt="${name}">`;
+const discount=old>price&&old>0?Math.round((1-price/old)*100):0;
+return `<div class="product">
 <button class="heart" onclick="toggleWish('${encodeURIComponent(id)}')">${wishlist.includes(id)?"♥":"♡"}</button>
 ${imageHTML}
 <div class="product-info">
-<h3>${name}</h3>
-<p class="desc">${desc}</p>
-<p>
-<span class="price">₹${price.toLocaleString("en-IN")}</span>
+<h3>${name}</h3><p class="desc">${escapeHTML(p.desc||"")}</p>
+<p><span class="price">₹${price.toLocaleString("en-IN")}</span>
 ${old>price?`<span class="old">₹${old.toLocaleString("en-IN")}</span>`:""}
-${discount?`<span class="discount">${discount}% OFF</span>`:""}
-</p>
+${discount?`<span class="discount">${discount}% OFF</span>`:""}</p>
 <button class="add" onclick="addCart('${encodeURIComponent(id)}')">ADD TO BAG</button>
-</div>
-</div>`;
+</div></div>`;
 }).join("");
 }
 
@@ -297,155 +258,290 @@ document.querySelectorAll(".category").forEach(x=>x.classList.remove("selected")
 el.classList.add("selected");
 renderProducts();
 }
-
 function sortProducts(mode,el){
 sortMode=mode;
 document.querySelectorAll(".toolbar button").forEach(x=>x.classList.remove("active"));
 el.classList.add("active");
 renderProducts();
 }
-
 function updateCounts(){
-document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
-document.getElementById("wishCount").textContent=wishlist.length;
+$("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
+$("wishCount").textContent=wishlist.length;
 }
+function updateAccountText(){
+$("accountText").textContent=customer?(customer.displayName||customer.email||"Account").split(" ")[0]:"Login";
+}
+function openModal(title,html){
+$("modalTitle").textContent=title;
+$("modalContent").innerHTML=html;
+$("modalOverlay").classList.add("show");
+}
+function closeModal(){$("modalOverlay").classList.remove("show");}
 
 function addCart(encodedId){
 const id=decodeURIComponent(encodedId);
-const product=products.find(p=>String(p.id)===id);
-if(!product)return;
-
-let item=cart.find(x=>String(x.id)===id);
+if(!products.some(p=>String(p.id)===id))return;
+const item=cart.find(x=>String(x.id)===id);
 if(item)item.qty++;
 else cart.push({id,qty:1});
-
 updateCounts();
-alert("Added to your demo bag!");
+persistCustomerData();
+alert("Added to your BUYZO bag!");
 }
-
 function toggleWish(encodedId){
 const id=decodeURIComponent(encodedId);
-
-if(wishlist.includes(id))wishlist=wishlist.filter(x=>x!==id);
-else wishlist.push(id);
-
+wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];
 updateCounts();
+persistCustomerData();
 renderProducts();
 }
-
-function openModal(title,html){
-document.getElementById("modalTitle").textContent=title;
-document.getElementById("modalContent").innerHTML=html;
-document.getElementById("modalOverlay").classList.add("show");
-}
-
-function closeModal(){
-document.getElementById("modalOverlay").classList.remove("show");
-}
-
-function showCart(){
-let items=cart.map(x=>({...products.find(p=>String(p.id)===String(x.id)),qty:x.qty})).filter(x=>x.name);
-let total=items.reduce((s,x)=>s+(Number(x.price)||0)*x.qty,0);
-
-let html=items.length?items.map(x=>`
-<div class="cart-item">
-<div><b>${escapeHTML(x.name)}</b><p>₹${Number(x.price)||0} × ${x.qty}</p></div>
-<div><b>₹${(Number(x.price)||0)*x.qty}</b><br><button onclick="removeCart('${encodeURIComponent(String(x.id))}')">Remove</button></div>
-</div>`).join(""):'<p>Your bag is empty.</p>';
-
-html+=`<div class="total"><span>Total</span><span>₹${total.toLocaleString("en-IN")}</span></div>
-<button class="btn full" ${items.length?"":"disabled"} onclick="checkout()">CONTINUE TO CHECKOUT</button>
-<p class="notice">Demo only. Checkout does not create a real order or collect payment.</p>`;
-
-openModal("Shopping Bag",html);
-}
-
 function removeCart(encodedId){
 const id=decodeURIComponent(encodedId);
 cart=cart.filter(x=>String(x.id)!==id);
 updateCounts();
+persistCustomerData();
+showCart();
+}
+function changeQty(encodedId,change){
+const id=decodeURIComponent(encodedId);
+const item=cart.find(x=>String(x.id)===id);
+if(!item)return;
+item.qty+=change;
+if(item.qty<=0)cart=cart.filter(x=>String(x.id)!==id);
+updateCounts();
+persistCustomerData();
 showCart();
 }
 
-function showWishlist(){
-let items=products.filter(p=>wishlist.includes(String(p.id)));
-
+function cartItems(){
+return cart.map(x=>{
+const p=products.find(y=>String(y.id)===String(x.id));
+return p?{...p,qty:x.qty}:null;
+}).filter(Boolean);
+}
+function cartTotal(){
+return cartItems().reduce((sum,p)=>sum+(Number(p.price)||0)*p.qty,0);
+}
+function showCart(){
+const items=cartItems();
 let html=items.length?items.map(p=>`
 <div class="cart-item">
-<div><b>${escapeHTML(p.name)}</b><p>₹${Number(p.price)||0}</p></div>
-<button onclick="toggleWish('${encodeURIComponent(String(p.id))}');showWishlist()">Remove</button>
-</div>`).join(""):"<p>Your wishlist is empty.</p>";
-
+<div><b>${escapeHTML(p.name)}</b><p>₹${Number(p.price)||0} × ${p.qty}</p>
+<button onclick="changeQty('${encodeURIComponent(String(p.id))}',-1)">−</button>
+<button onclick="changeQty('${encodeURIComponent(String(p.id))}',1)">＋</button></div>
+<div><b>₹${((Number(p.price)||0)*p.qty).toLocaleString("en-IN")}</b><br>
+<button onclick="removeCart('${encodeURIComponent(String(p.id))}')">Remove</button></div>
+</div>`).join(""):"<p>Your bag is empty.</p>";
+html+=`<div class="total"><span>Total</span><span>₹${cartTotal().toLocaleString("en-IN")}</span></div>
+<button class="btn full" ${items.length?"":"disabled"} onclick="checkout()">CONTINUE TO CHECKOUT</button>
+<p class="notice">Demo checkout only. No payment is collected.</p>`;
+openModal("Shopping Bag",html);
+}
+function showWishlist(){
+const items=products.filter(p=>wishlist.includes(String(p.id)));
+const html=items.length?items.map(p=>`
+<div class="cart-item"><div><b>${escapeHTML(p.name)}</b><p>₹${Number(p.price)||0}</p>
+<button onclick="addCart('${encodeURIComponent(String(p.id))}')">Add to Bag</button></div>
+<button onclick="toggleWish('${encodeURIComponent(String(p.id))}');showWishlist()">Remove</button></div>`).join(""):"<p>Your wishlist is empty.</p>";
 openModal("My Wishlist",html);
 }
 
-function openLogin(){
-if(customer){
-openModal("My Account",`<p>Welcome, <b>${escapeHTML(customer)}</b>!</p><br><button class="btn full" onclick="customer=null;document.getElementById('accountText').textContent='Profile';closeModal()">LOG OUT</button><p class="notice">Demo profile only. Account information is not saved.</p>`);
-return;
+function openAccount(){
+if(!customer){showAuth();return;}
+openModal("My Account",`
+<p>Welcome, <b>${escapeHTML(customer.displayName||customer.email)}</b></p>
+<div class="account-links">
+<button onclick="showProfile()">👤 My Profile</button>
+<button onclick="showOrders()">📦 My Orders</button>
+<button onclick="showWishlist()">♡ Wishlist</button>
+<button onclick="showCart()">🛍 My Bag</button>
+</div>
+<button class="btn secondary full" onclick="logoutCustomer()">LOG OUT</button>
+<p class="notice">Your account is connected to Firebase Authentication.</p>`);
 }
-
-openModal("Login / Sign Up",`
-<form onsubmit="loginDemo(event)">
-<label>Your Name</label>
-<input id="customerName" required maxlength="50" placeholder="Enter your name">
-<label>Email Address</label>
-<input id="customerEmail" type="email" required placeholder="Enter your email">
-<button class="btn full" type="submit">CONTINUE</button>
+function showAuth(mode="login"){
+const isSignup=mode==="signup";
+openModal(isSignup?"Create BUYZO Account":"Customer Login",`
+<div class="tabs">
+<button class="${!isSignup?"active":""}" onclick="showAuth('login')">Login</button>
+<button class="${isSignup?"active":""}" onclick="showAuth('signup')">Sign Up</button>
+</div>
+<form id="authForm">
+${isSignup?'<label>Full Name</label><input id="authName" required maxlength="70" placeholder="Your full name">':""}
+<label>Email Address</label><input id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com">
+<label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="${isSignup?"new-password":"current-password"}" placeholder="Minimum 6 characters">
+<div id="authMessage" class="message"></div>
+<button class="btn full" id="authSubmit" type="submit">${isSignup?"CREATE ACCOUNT":"LOGIN"}</button>
 </form>
-<p class="notice">Demo login only. No password or OTP is collected. Your details are not sent to a server or saved.</p>`);
+<button class="btn secondary full" id="googleBtn">Continue with Google</button>
+<p class="notice">By continuing, you agree to use BUYZO's demo shopping service. Real payments are not enabled.</p>`);
+$("authForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const btn=$("authSubmit");
+btn.disabled=true;
+$("authMessage").textContent="Please wait...";
+try{
+if(isSignup){
+const name=$("authName").value.trim();
+await window.BUYZO.signup($("authEmail").value.trim(),$("authPassword").value,name);
+}else{
+await window.BUYZO.login($("authEmail").value.trim(),$("authPassword").value);
+}
+closeModal();
+}catch(error){
+$("authMessage").textContent=authError(error);
+}finally{btn.disabled=false;}
+});
+$("googleBtn").addEventListener("click",async()=>{
+try{await window.BUYZO.google();closeModal();}
+catch(error){$("authMessage").textContent=authError(error);}
+});
+}
+function authError(error){
+const map={
+"auth/email-already-in-use":"This email is already registered. Please login.",
+"auth/invalid-email":"Please enter a valid email address.",
+"auth/weak-password":"Password must contain at least 6 characters.",
+"auth/invalid-credential":"Incorrect email or password.",
+"auth/popup-closed-by-user":"Google login was cancelled.",
+"auth/unauthorized-domain":"This website domain is not authorized in Firebase."
+};
+return map[error.code]||error.message||"Something went wrong. Please try again.";
+}
+async function logoutCustomer(){
+try{await window.BUYZO.logout();closeModal();}
+catch(error){alert(error.message);}
 }
 
-function loginDemo(e){
+function showProfile(){
+const p=customerProfile||{};
+openModal("My Profile",`
+<form id="profileForm">
+<label>Full Name</label><input id="profileName" required maxlength="70" value="${escapeHTML(p.name||customer.displayName||"")}">
+<label>Email Address</label><input value="${escapeHTML(customer.email||"")}" disabled>
+<label>Mobile Number</label><input id="profilePhone" inputmode="numeric" maxlength="10" value="${escapeHTML(p.phone||"")}" placeholder="10-digit mobile number">
+<label>Delivery Address</label><textarea id="profileAddress" maxlength="300" placeholder="House, street, area">${escapeHTML(p.address||"")}</textarea>
+<label>PIN Code</label><input id="profilePin" inputmode="numeric" maxlength="6" value="${escapeHTML(p.pin||"")}" placeholder="6-digit PIN code">
+<div id="profileMessage" class="message"></div>
+<button class="btn full" type="submit">SAVE PROFILE</button>
+</form>`);
+$("profileForm").addEventListener("submit",async e=>{
 e.preventDefault();
-customer=document.getElementById("customerName").value.trim();
-document.getElementById("accountText").textContent="Account";
-closeModal();
-alert("Welcome to BUYZO Demo, "+customer+"!");
+const phone=$("profilePhone").value.trim();
+const pin=$("profilePin").value.trim();
+if(phone&&!/^[6-9]\d{9}$/.test(phone)){$("profileMessage").textContent="Enter a valid 10-digit Indian mobile number.";return;}
+if(pin&&!/^\d{6}$/.test(pin)){$("profileMessage").textContent="Enter a valid 6-digit PIN code.";return;}
+const data={name:$("profileName").value.trim(),phone,address:$("profileAddress").value.trim(),pin};
+try{
+await window.BUYZO.saveProfile(data);
+customerProfile=data;
+$("profileMessage").textContent="Profile saved successfully.";
+}catch(error){$("profileMessage").textContent="Could not save profile: "+error.message;}
+});
 }
 
 function checkout(){
-if(!cart.length)return;
-
-openModal("Demo Checkout",`
-<p><b>You're almost there!</b></p>
-<p style="margin:12px 0;color:#777;font-size:13px">This is a preview of the checkout experience.</p>
-<label>Delivery PIN Code</label>
-<input placeholder="Example: 700001" maxlength="6" inputmode="numeric">
-<button class="btn full" onclick="alert('Demo checkout only. No order has been placed and no payment has been taken.');closeModal()">PLACE DEMO ORDER</button>
-<p class="notice">No real order, payment, delivery or customer data processing occurs in this demo.</p>`);
+if(!customer){showAuth();return;}
+if(!cartItems().length)return;
+const p=customerProfile||{};
+openModal("Checkout – Demo",`
+<form id="checkoutForm">
+<p><b>Delivery Details</b></p>
+<label>Full Name</label><input id="orderName" required value="${escapeHTML(p.name||customer.displayName||"")}">
+<label>Mobile Number</label><input id="orderPhone" required inputmode="numeric" maxlength="10" value="${escapeHTML(p.phone||"")}">
+<label>Full Delivery Address</label><textarea id="orderAddress" required maxlength="300" placeholder="House, street, area">${escapeHTML(p.address||"")}</textarea>
+<label>PIN Code</label><input id="orderPin" required inputmode="numeric" maxlength="6" value="${escapeHTML(p.pin||"")}" placeholder="6-digit PIN">
+<label>Payment Method</label><input value="Demo – Payment Disabled" disabled>
+<div class="total"><span>Order Total</span><span>₹${cartTotal().toLocaleString("en-IN")}</span></div>
+<div id="checkoutMessage" class="message"></div>
+<button class="btn full" id="placeOrderBtn" type="submit">PLACE DEMO ORDER</button>
+</form>
+<p class="notice">This creates a demo order record only. No payment, supplier fulfilment or delivery is initiated.</p>`);
+$("checkoutForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const name=$("orderName").value.trim();
+const phone=$("orderPhone").value.trim();
+const address=$("orderAddress").value.trim();
+const pin=$("orderPin").value.trim();
+if(!/^[6-9]\d{9}$/.test(phone)){$("checkoutMessage").textContent="Enter a valid 10-digit mobile number.";return;}
+if(!/^\d{6}$/.test(pin)){$("checkoutMessage").textContent="Enter a valid 6-digit PIN code.";return;}
+const btn=$("placeOrderBtn");
+btn.disabled=true;btn.textContent="Placing demo order...";
+try{
+await window.BUYZO.placeOrder({name,phone,address,pin});
+cart=[];
+updateCounts();
+await persistCustomerData();
+openModal("Order Placed",`<h2 style="color:#16834a">Demo Order Created ✓</h2><p style="margin-top:12px">Your demo order has been saved to your BUYZO account.</p><p class="notice">No payment was taken. This is not a real purchase or shipment.</p><button class="btn full" onclick="showOrders()">VIEW MY ORDERS</button>`);
+}catch(error){
+$("checkoutMessage").textContent="Order could not be saved: "+error.message;
+btn.disabled=false;btn.textContent="PLACE DEMO ORDER";
+}
+});
 }
 
-function demoMessage(){
-alert("This feature will be available in the live BUYZO website.");
+async function showOrders(){
+if(!customer){showAuth();return;}
+openModal("My Orders","<p>Loading your orders...</p>");
+try{
+const list=await window.BUYZO.getOrders();
+orders=list;
+const html=list.length?list.map(o=>`
+<div class="order-card">
+<div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHTML(o.orderNumber||o.id)}</b><span class="status">${escapeHTML(o.status||"Pending")}</span></div>
+<p style="margin:8px 0">${(o.items||[]).map(x=>escapeHTML(x.name)+" × "+Number(x.qty||1)).join("<br>")}</p>
+<b>Total: ₹${Number(o.total||0).toLocaleString("en-IN")}</b>
+<p style="color:#888;margin-top:6px">Demo order · Payment disabled</p>
+</div>`).join(""):"<p>You have no orders yet.</p>";
+openModal("My Orders",html);
+}catch(error){openModal("My Orders",`<p>Could not load orders: ${escapeHTML(error.message)}</p>`);}
+}
+
+function showInfo(title){
+openModal(title,`<p>${title} information for BUYZO will be published before the live store launch.</p><p class="notice">BUYZO is currently operating in demo mode.</p>`);
+}
+
+function persistCustomerData(){
+if(!customer||!firebaseReady)return Promise.resolve();
+return window.BUYZO.saveCustomerData({cart,wishlist});
 }
 
 function setFirebaseProducts(items){
 products=Array.isArray(items)?items:[];
 productsLoaded=true;
-
-const validIds=new Set(products.map(p=>String(p.id)));
-cart=cart.filter(item=>validIds.has(String(item.id)));
-wishlist=wishlist.filter(id=>validIds.has(String(id)));
-
+const valid=new Set(products.map(p=>String(p.id)));
+cart=cart.filter(x=>valid.has(String(x.id)));
+wishlist=wishlist.filter(x=>valid.has(String(x)));
 updateCounts();
 renderProducts();
-
-document.getElementById("connectionStatus").textContent=
-"● BUYZO Store Connected · Live Products";
-document.getElementById("connectionStatus").style.color="#16834a";
+$("connectionStatus").textContent="● BUYZO Store Connected · Live Products";
+$("connectionStatus").style.color="#16834a";
 }
-
 function setFirebaseError(error){
-document.getElementById("connectionStatus").textContent=
-"Store connection error. Please try again later.";
-document.getElementById("connectionStatus").style.color="#d33";
-
 productsLoaded=true;
+$("connectionStatus").textContent="Store connection error. Please try again later.";
+$("connectionStatus").style.color="#d33";
 renderProducts();
 console.error("BUYZO Firebase error:",error);
 }
 
+$("searchInput").addEventListener("input",renderProducts);
+window.addCart=addCart;
+window.toggleWish=toggleWish;
+window.showCart=showCart;
+window.showWishlist=showWishlist;
+window.openAccount=openAccount;
+window.showAuth=showAuth;
+window.showProfile=showProfile;
+window.showOrders=showOrders;
+window.checkout=checkout;
+window.closeModal=closeModal;
+window.logoutCustomer=logoutCustomer;
+window.removeCart=removeCart;
+window.changeQty=changeQty;
+window.filterCategory=filterCategory;
+window.sortProducts=sortProducts;
+window.showInfo=showInfo;
 window.setFirebaseProducts=setFirebaseProducts;
 window.setFirebaseError=setFirebaseError;
 
@@ -454,30 +550,177 @@ updateCounts();
 </script>
 
 <script type="module">
-import {db} from "./firebase.js";
+import {auth,db} from "./firebase.js";
 import {
-  collection,
-  onSnapshot
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+GoogleAuthProvider,
+signInWithPopup,
+onAuthStateChanged,
+signOut,
+updateProfile
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+collection,
+doc,
+getDoc,
+getDocs,
+setDoc,
+addDoc,
+query,
+where,
+serverTimestamp,
+onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-try{
-  onSnapshot(
-    collection(db,"products"),
-    snapshot=>{
-      const liveProducts=snapshot.docs.map(item=>({
-        ...item.data(),
-        id:item.id
-      }));
+let unsubscribeProducts=null;
+let currentCustomer=null;
 
-      window.setFirebaseProducts(liveProducts);
-    },
-    error=>{
-      window.setFirebaseError(error);
-    }
-  );
-}catch(error){
-  window.setFirebaseError(error);
+const customerRef=()=>doc(db,"customers",currentCustomer.uid);
+
+async function loadCustomerData(user){
+currentCustomer=user;
+const ref=doc(db,"customers",user.uid);
+const snap=await getDoc(ref);
+if(snap.exists()){
+const data=snap.data();
+window.customerProfile=data.profile||{};
+window.cart=Array.isArray(data.cart)?data.cart:[];
+window.wishlist=Array.isArray(data.wishlist)?data.wishlist:[];
+}else{
+window.customerProfile={name:user.displayName||"",phone:"",address:"",pin:""};
+window.cart=window.cart||[];
+window.wishlist=window.wishlist||[];
+await setDoc(ref,{
+profile:window.customerProfile,
+cart:window.cart,
+wishlist:window.wishlist,
+email:user.email||"",
+updatedAt:serverTimestamp()
+},{merge:true});
 }
+window.customer=user;
+window.updateAccountText?.();
+window.updateCounts?.();
+window.renderProducts?.();
+}
+
+async function saveCustomerData(data){
+if(!currentCustomer)throw new Error("Please login first.");
+await setDoc(customerRef(),{
+email:currentCustomer.email||"",
+cart:Array.isArray(data.cart)?data.cart:window.cart,
+wishlist:Array.isArray(data.wishlist)?data.wishlist:window.wishlist,
+updatedAt:serverTimestamp()
+},{merge:true});
+}
+async function saveProfile(profile){
+if(!currentCustomer)throw new Error("Please login first.");
+await updateProfile(currentCustomer,{displayName:profile.name});
+window.customer=currentCustomer;
+window.customerProfile=profile;
+await setDoc(customerRef(),{
+email:currentCustomer.email||"",
+profile,
+updatedAt:serverTimestamp()
+},{merge:true});
+window.updateAccountText?.();
+}
+async function placeOrder(details){
+if(!currentCustomer)throw new Error("Please login first.");
+const items=window.cartItems();
+if(!items.length)throw new Error("Your bag is empty.");
+const orderItems=items.map(p=>({
+productId:String(p.id),
+name:String(p.name||"Product"),
+price:Number(p.price)||0,
+qty:Number(p.qty)||1
+}));
+const total=orderItems.reduce((sum,p)=>sum+p.price*p.qty,0);
+const orderNumber="BZ-"+Date.now().toString().slice(-10);
+await addDoc(collection(db,"orders"),{
+orderNumber,
+userId:currentCustomer.uid,
+customerName:details.name,
+customerEmail:currentCustomer.email||"",
+phone:details.phone,
+address:details.address,
+pin:details.pin,
+items:orderItems,
+total,
+status:"Pending",
+paymentStatus:"Demo – Not Paid",
+createdAt:serverTimestamp()
+});
+await saveProfile({
+...window.customerProfile,
+name:details.name,
+phone:details.phone,
+address:details.address,
+pin:details.pin
+});
+}
+async function getOrders(){
+if(!currentCustomer)throw new Error("Please login first.");
+const q=query(collection(db,"orders"),where("userId","==",currentCustomer.uid));
+const snap=await getDocs(q);
+return snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
+const ta=a.createdAt?.toMillis?.()||0;
+const tb=b.createdAt?.toMillis?.()||0;
+return tb-ta;
+});
+}
+async function signup(email,password,name){
+const credential=await createUserWithEmailAndPassword(auth,email,password);
+await updateProfile(credential.user,{displayName:name});
+await setDoc(doc(db,"customers",credential.user.uid),{
+email,
+profile:{name,phone:"",address:"",pin:""},
+cart:[],
+wishlist:[],
+updatedAt:serverTimestamp()
+});
+}
+async function login(email,password){
+await signInWithEmailAndPassword(auth,email,password);
+}
+async function google(){
+const provider=new GoogleAuthProvider();
+await signInWithPopup(auth,provider);
+}
+async function logout(){await signOut(auth);}
+
+window.BUYZO={signup,login,google,logout,saveCustomerData,saveProfile,placeOrder,getOrders};
+window.cartItems=()=>{
+return window.cart.map(x=>{
+const p=window.products?.find(y=>String(y.id)===String(x.id));
+return p?{...p,qty:x.qty}:null;
+}).filter(Boolean);
+};
+
+onAuthStateChanged(auth,async user=>{
+currentCustomer=null;
+if(user){
+try{
+await loadCustomerData(user);
+}catch(error){
+console.error("Customer data load failed:",error);
+alert("Account data could not load. Check Firestore security rules.");
+}
+}else{
+window.customer=null;
+window.customerProfile={};
+window.updateAccountText?.();
+}
+});
+
+try{
+unsubscribeProducts=onSnapshot(collection(db,"products"),snapshot=>{
+const items=snapshot.docs.map(item=>({...item.data(),id:item.id}));
+window.products=items;
+window.setFirebaseProducts(items);
+},error=>window.setFirebaseError(error));
+}catch(error){window.setFirebaseError(error);}
 </script>
 
 </body>

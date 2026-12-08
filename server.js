@@ -101,6 +101,21 @@ async function cashfreeRequest(path, options = {}) {
   return data;
 }
 
+function getStaffOnlineStatus(data) {
+  if (
+    data.active !== true ||
+    data.availability !== "online"
+  ) {
+    return false;
+  }
+
+  const lastSeen = data.lastSeenAt?.toDate
+    ? data.lastSeenAt.toDate().getTime()
+    : 0;
+
+  return lastSeen > 0 && Date.now() - lastSeen <= 90000;
+}
+
 app.get("/health", (req, res) => {
   res.json({
     success: true,
@@ -342,7 +357,9 @@ app.get(
             email: data.email || "",
             role: data.role || "customer_care",
             active: data.active === true,
-            availability: data.availability || "offline",
+            availability: getStaffOnlineStatus(data)
+              ? "online"
+              : "offline",
             createdAt: data.createdAt || null,
             lastSeenAt: data.lastSeenAt || null
           };
@@ -437,9 +454,128 @@ app.get(
         email: req.staff.email || req.user.email || "",
         role: "customer_care",
         active: true,
-        availability: req.staff.availability || "offline"
+        availability: getStaffOnlineStatus(req.staff)
+          ? "online"
+          : "offline"
       }
     });
+  }
+);
+
+/* ---------------- CUSTOMER CARE PRESENCE ---------------- */
+
+// Employee changes their own availability.
+
+app.patch(
+  "/api/customer-care/presence",
+  authenticate,
+  requireCustomerCareStaff,
+  async (req, res) => {
+    try {
+      const availability = req.body?.availability;
+
+      if (!["online", "offline"].includes(availability)) {
+        return res.status(400).json({
+          success: false,
+          message: "Availability must be online or offline."
+        });
+      }
+
+      const staffRef = db.collection("customerCareStaff")
+        .doc(req.user.uid);
+
+      await staffRef.update({
+        availability,
+        lastSeenAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      res.json({
+        success: true,
+        availability,
+        message: availability === "online"
+          ? "You are now Online."
+          : "You are now Offline."
+      });
+
+    } catch (error) {
+      console.error("Presence update failed:", error.message);
+
+      res.status(500).json({
+        success: false,
+        message: "Could not update availability."
+      });
+    }
+  }
+);
+
+// Employee heartbeat.
+// Employee panel should call this every 30 seconds while Online.
+
+app.post(
+  "/api/customer-care/heartbeat",
+  authenticate,
+  requireCustomerCareStaff,
+  async (req, res) => {
+    try {
+      const staffRef = db.collection("customerCareStaff")
+        .doc(req.user.uid);
+
+      await staffRef.update({
+        lastSeenAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      res.json({
+        success: true,
+        message: "Heartbeat received."
+      });
+
+    } catch (error) {
+      console.error("Heartbeat failed:", error.message);
+
+      res.status(500).json({
+        success: false,
+        message: "Heartbeat failed."
+      });
+    }
+  }
+);
+
+// Admin checks current employee availability.
+
+app.get(
+  "/api/admin/customer-care/presence",
+  authenticate,
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      const snap = await db.collection("customerCareStaff")
+        .limit(200)
+        .get();
+
+      const employees = snap.docs.map(doc => {
+        const data = doc.data();
+
+        return {
+          uid: doc.id,
+          name: data.name || "",
+          email: data.email || "",
+          active: data.active === true,
+          availability: getStaffOnlineStatus(data)
+            ? "online"
+            : "offline",
+          lastSeenAt: data.lastSeenAt || null
+        };
+      });
+
+      res.json({
+        success: true,
+        employees
+      });
+
+    } catch (error) {
+      next(error);
+    }
   }
 );
 
@@ -926,6 +1062,7 @@ app.get(
         authentication: "ready",
         secureAdminAccess: "ready",
         customerCareEmployeeManagement: "ready",
+        customerCarePresence: "ready",
         automationFramework: "ready",
         supplierIntegrations: "awaiting_authorized_api",
         paymentIntegration: cashfreeConfigured()

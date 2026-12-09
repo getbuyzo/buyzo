@@ -37,11 +37,46 @@ app.use(express.json({
   }
 }));
 
+/* ---------------- API RATE LIMIT ---------------- */
+
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 150,
   standardHeaders: "draft-8",
-  legacyHeaders: false
+  legacyHeaders: false,
+
+  skip(req) {
+    const path = req.path;
+
+    // Frequent read-only polling requests
+    if (
+      req.method === "GET" &&
+      (
+        path === "/customer-care/tasks/current" ||
+        path === "/customer-care/chat/messages" ||
+        path === "/admin/customer-care/tasks" ||
+        path === "/admin/customer-care/chat" ||
+        /^\/admin\/customer-care\/chat\/[^/]+\/messages$/.test(path)
+      )
+    ) {
+      return true;
+    }
+
+    // Employee heartbeat runs automatically
+    if (
+      req.method === "POST" &&
+      path === "/customer-care/heartbeat"
+    ) {
+      return true;
+    }
+
+    return false;
+  },
+
+  message: {
+    success: false,
+    message: "Too many requests. Please try again later."
+  }
 }));
 
 try {

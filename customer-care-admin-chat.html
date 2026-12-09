@@ -29,8 +29,9 @@ button{cursor:pointer}
 .employee{padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer}
 .employee.active{background:#fff0f4;border-left:4px solid var(--pink)}
 .employee-name{font-weight:bold;font-size:14px}
+.employee-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .employee-preview{font-size:12px;color:#777;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.unread{display:inline-block;background:var(--pink);color:white;border-radius:20px;padding:3px 7px;font-size:10px;margin-left:5px}
+.unread{display:inline-block;background:var(--pink);color:white;border-radius:20px;padding:3px 7px;font-size:10px;min-width:19px;text-align:center}
 #chatEmpty{margin:auto;text-align:center;padding:25px;color:#888}
 #chatHeader{padding:13px 16px;border-bottom:1px solid var(--line)}
 #chatName{font-weight:bold}
@@ -59,7 +60,6 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">BUY<span>ZO</span> <small style="font-size:11px">PRIVATE CHAT</small></div>
   <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
@@ -103,7 +103,6 @@ button{cursor:pointer}
         <h3>BUYZO Private Chat</h3>
         <p class="note">Select an employee to start chatting.</p>
       </div>
-
       <div id="chatArea" style="display:none;flex:1;min-height:0;flex-direction:column">
         <div id="chatHeader">
           <div id="chatName">Employee</div>
@@ -140,6 +139,8 @@ let sending = false;
 let firstMessageLoad = true;
 let lastIncomingId = "";
 let audioContext = null;
+let firstEmployeeLoad = true;
+let previousUnread = {};
 
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g,char=>({
@@ -167,7 +168,6 @@ async function apiRequest(path,options={}){
   if(!auth.currentUser) throw new Error("Please login first.");
 
   const token = await auth.currentUser.getIdToken();
-
   const response = await fetch(BACKEND_URL + path,{
     ...options,
     headers:{
@@ -268,6 +268,8 @@ onAuthStateChanged(auth,async user=>{
     $("loginBox").style.display = "block";
     $("logoutBtn").style.display = "none";
     selectedUid = "";
+    previousUnread = {};
+    firstEmployeeLoad = true;
     return;
   }
 
@@ -277,6 +279,9 @@ onAuthStateChanged(auth,async user=>{
     $("loginBox").style.display = "none";
     $("app").style.display = "block";
     $("logoutBtn").style.display = "inline-block";
+
+    firstEmployeeLoad = true;
+    previousUnread = {};
 
     await loadEmployees();
 
@@ -302,11 +307,31 @@ function stopRefresh(){
 
 async function loadEmployees(){
   try{
-    // Use the same employee-list API as the existing Admin Panel.
-    const data = await apiRequest("/api/admin/customer-care/staff");
+    // This endpoint returns employee details and unread chat counts.
+    const data = await apiRequest("/api/admin/customer-care/chat");
 
     employees = Array.isArray(data.employees) ? data.employees : [];
     $("employeeCount").textContent = employees.length;
+
+    let newMessageArrived = false;
+
+    employees.forEach(employee=>{
+      const count = Number(employee.unreadCount || 0);
+      const oldCount = previousUnread[employee.uid];
+
+      if(
+        !firstEmployeeLoad &&
+        oldCount !== undefined &&
+        count > oldCount
+      ){
+        newMessageArrived = true;
+      }
+
+      previousUnread[employee.uid] = count;
+    });
+
+    if(newMessageArrived) playAlert();
+    firstEmployeeLoad = false;
 
     if(!employees.length){
       $("employeeList").innerHTML =
@@ -316,16 +341,19 @@ async function loadEmployees(){
 
     $("employeeList").innerHTML = employees.map(employee=>{
       const active = employee.active === true;
+      const unread = Number(employee.unreadCount || 0);
+      const preview = employee.lastMessage || "No messages yet";
 
       return `
         <div class="employee ${selectedUid===employee.uid?"active":""}"
              data-employee="${escapeHTML(employee.uid)}">
-          <div class="employee-name">
-            ${escapeHTML(employee.name || "Employee")}
+          <div class="employee-top">
+            <div class="employee-name">
+              ${escapeHTML(employee.name || "Employee")}
+            </div>
+            ${unread>0?`<span class="unread">${unread>99?"99+":unread}</span>`:""}
           </div>
-          <div class="employee-preview">
-            ${escapeHTML(employee.email || "")}
-          </div>
+          <div class="employee-preview">${escapeHTML(preview)}</div>
           <div class="note">
             ${active?"Active account":"Disabled account"}
             · ${employee.availability==="online"?"Online":"Offline"}
@@ -356,8 +384,8 @@ $("employeeList").addEventListener("click",async event=>{
   $("chatArea").style.display = "flex";
   $("chatName").textContent = selectedName;
 
-  await loadEmployees();
   await loadMessages(true);
+  await loadEmployees();
 });
 
 async function loadMessages(showErrors){
@@ -379,8 +407,11 @@ async function loadMessages(showErrors){
       ? incoming[incoming.length-1]
       : null;
 
-    if(!firstMessageLoad && newestIncoming &&
-       newestIncoming.id !== lastIncomingId){
+    if(
+      !firstMessageLoad &&
+      newestIncoming &&
+      newestIncoming.id !== lastIncomingId
+    ){
       playAlert();
     }
 
@@ -404,6 +435,7 @@ async function loadMessages(showErrors){
     }).join("");
 
     $("messages").scrollTop = $("messages").scrollHeight;
+
     $("status").textContent = messages.length
       ? messages.length + " messages · Auto refresh every 5 seconds"
       : "No messages yet. Send the first message.";
@@ -435,6 +467,7 @@ $("sendForm").addEventListener("submit",async event=>{
 
     $("messageInput").value = "";
     await loadMessages(true);
+    await loadEmployees();
 
   }catch(error){
     $("status").textContent = "Message failed: " + error.message;

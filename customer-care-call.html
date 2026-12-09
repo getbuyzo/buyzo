@@ -1,0 +1,785 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>BUYZO Audio Call</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:560px;margin:25px auto}
+header{text-align:center;margin-bottom:22px}
+.logo{width:62px;height:62px;border-radius:18px;background:#f5c400;color:#111;display:grid;place-items:center;font-size:25px;font-weight:900;margin:auto auto 12px}
+h1{font-size:25px;margin:0}
+.sub{color:#9ca9bd;font-size:13px;margin-top:7px}
+.card{background:#151f30;border:1px solid #29364b;border-radius:16px;padding:19px;margin-bottom:15px}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#b8c3d4;font-size:13px;margin:12px 0 6px}
+input{width:100%;padding:13px;border:1px solid #35445c;background:#0c1524;color:white;border-radius:9px;font-size:15px}
+button{border:0;border-radius:9px;padding:13px 15px;font-size:14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:#f5c400;color:#111}
+.secondary{background:#26364d;color:white}
+.green{background:#159b68;color:white}
+.red{background:#e5484d;color:white}
+.full{width:100%;margin-top:12px}
+.hidden{display:none!important}
+.muted{color:#9ca9bd;font-size:13px;line-height:1.5}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:#cbd5e1}
+.dot{width:10px;height:10px;border-radius:50%;background:#737d8d}
+.dot.on{background:#21c982;box-shadow:0 0 9px #21c982}
+.employee{padding:13px;background:#0c1524;border:1px solid #29364b;border-radius:11px;margin-top:10px}
+.employee-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.employee-name{font-weight:bold}
+.employee-actions{display:flex;gap:7px;align-items:center}
+.employee-actions button{padding:9px 12px}
+.pill{font-size:11px;border-radius:30px;padding:5px 9px;background:#303b4e;color:#cbd5e1}
+.pill.online{background:#123d31;color:#63e6ad}
+#callPanel{text-align:center}
+.call-avatar{width:90px;height:90px;border-radius:50%;background:#26364d;display:grid;place-items:center;font-size:35px;margin:12px auto}
+.call-name{font-size:21px;font-weight:bold;margin:8px}
+.call-state{font-size:13px;color:#aab6c8;margin:8px 0 16px}
+.call-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.call-actions button{min-width:110px}
+#message{font-size:13px;margin-top:12px;line-height:1.5}
+.error{color:#ff8585}
+.good{color:#63e6ad}
+footer{text-align:center;color:#718096;font-size:11px;margin:20px}
+@media(max-width:420px){body{padding:12px}.card{padding:15px}.employee-actions button{padding:8px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">B</div>
+  <h1>BUYZO AUDIO CALL</h1>
+  <div class="sub">Private Admin ↔ Employee Calling</div>
+</header>
+
+<section class="card" id="loginBox">
+  <h2>Login</h2>
+  <p class="muted">Use your existing BUYZO Admin or Customer Care Employee account.</p>
+  <form id="loginForm">
+    <label>Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label>Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="primary full" id="loginBtn">Login</button>
+  </form>
+  <div id="loginMessage" class="error"></div>
+</section>
+
+<main id="app" class="hidden">
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <div id="myName" style="font-weight:bold">BUYZO User</div>
+        <div class="muted" id="myRole">Connecting...</div>
+      </div>
+      <div class="status"><span class="dot on"></span><span id="myStatus">Connected</span></div>
+    </div>
+    <button class="secondary full" id="soundBtn">Alert Sound: ON</button>
+  </section>
+
+  <section class="card" id="adminSection">
+    <h2>Customer Care Employees</h2>
+    <div class="muted">শুধু Online কর্মীকেই কল করা যাবে।</div>
+    <div id="employeeList" class="muted" style="margin-top:12px">Loading employees...</div>
+  </section>
+
+  <section class="card hidden" id="employeeSection">
+    <h2>Admin Availability</h2>
+    <div class="employee">
+      <div class="employee-top">
+        <div>
+          <div class="employee-name">Linked Admin</div>
+          <div class="muted">Your connected BUYZO Admin</div>
+        </div>
+        <span class="pill" id="adminPresence">Checking...</span>
+      </div>
+      <button class="primary full" id="callAdminBtn" disabled>Call Admin</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="callPanel">
+    <h2 id="callHeading">Audio Call</h2>
+    <div class="call-avatar">☎</div>
+    <div class="call-name" id="callName">BUYZO</div>
+    <div class="call-state" id="callState">Connecting...</div>
+    <div class="call-actions" id="incomingActions">
+      <button class="green" id="answerBtn">Accept</button>
+      <button class="red" id="rejectBtn">Reject</button>
+    </div>
+    <div class="call-actions hidden" id="activeActions">
+      <button class="secondary" id="muteBtn">Mute</button>
+      <button class="red" id="endBtn">End Call</button>
+    </div>
+    <audio id="remoteAudio" autoplay playsinline></audio>
+  </section>
+
+  <section class="card">
+    <div class="muted" id="mainStatus">Ready.</div>
+    <div id="message"></div>
+    <button class="secondary full" id="logoutBtn">Logout</button>
+  </section>
+</main>
+<footer>BUYZO · Secure private audio calling · No phone number required</footer>
+</div>
+
+<script type="module">
+import {auth,BACKEND_URL} from "./firebase.js";
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const $=id=>document.getElementById(id);
+
+let role="";
+let profile=null;
+let soundEnabled=true;
+let audioContext=null;
+let refreshTimer=null;
+let adminHeartbeatTimer=null;
+let callTimer=null;
+let candidateTimer=null;
+let activeCallId="";
+let activeCallRole="";
+let peer=null;
+let localStream=null;
+let remoteDescriptionSet=false;
+let pendingCandidates=[];
+let seenIncoming="";
+let currentIncoming=null;
+let makingCall=false;
+let muted=false;
+let callFinished=false;
+let candidateIds=new Set();
+
+const RTC_CONFIG={
+  iceServers:[
+    {urls:"stun:stun.l.google.com:19302"},
+    {urls:"stun:stun1.l.google.com:19302"}
+  ]
+};
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[c]);
+}
+
+function showMessage(text,type=""){
+  $("message").textContent=text;
+  $("message").className=type;
+}
+
+function setCallState(text){
+  $("callState").textContent=text;
+  $("mainStatus").textContent=text;
+}
+
+async function api(path,options={}){
+  if(!auth.currentUser)throw new Error("Please login first.");
+
+  const token=await auth.currentUser.getIdToken();
+
+  const response=await fetch(BACKEND_URL+path,{
+    ...options,
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+token,
+      ...(options.headers||{})
+    }
+  });
+
+  const data=await response.json().catch(()=>({}));
+
+  if(!response.ok)throw new Error(data.message||"Request failed.");
+  return data;
+}
+
+function endpoint(path){
+  return role==="admin"
+    ?"/api/admin/customer-care/calls"+path
+    :"/api/customer-care/calls"+path;
+}
+
+function playAlert(){
+  if(!soundEnabled)return;
+
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+
+    if(!audioContext)audioContext=new AudioCtx();
+    if(audioContext.state==="suspended")audioContext.resume();
+
+    [1180,920,1180].forEach((frequency,index)=>{
+      const start=audioContext.currentTime+index*.22;
+      const oscillator=audioContext.createOscillator();
+      const gain=audioContext.createGain();
+
+      oscillator.type="square";
+      oscillator.frequency.value=frequency;
+      gain.gain.setValueAtTime(.0001,start);
+      gain.gain.exponentialRampToValueAtTime(.18,start+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+.16);
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start+.18);
+    });
+  }catch(error){
+    console.warn(error);
+  }
+}
+
+$("soundBtn").addEventListener("click",async()=>{
+  soundEnabled=!soundEnabled;
+  $("soundBtn").textContent="Alert Sound: "+(soundEnabled?"ON":"OFF");
+
+  if(soundEnabled){
+    try{
+      const Ctx=window.AudioContext||window.webkitAudioContext;
+      if(Ctx){
+        if(!audioContext)audioContext=new Ctx();
+        await audioContext.resume();
+        playAlert();
+      }
+    }catch(error){}
+  }
+});
+
+async function detectRole(){
+  try{
+    const data=await api("/api/admin/verify");
+    if(data.success){
+      role="admin";
+      profile={name:"BUYZO Admin"};
+      return;
+    }
+  }catch(error){}
+
+  const data=await api("/api/customer-care/me");
+  if(!data.success||!data.employee)throw new Error("Account verification failed.");
+
+  role="employee";
+  profile=data.employee;
+}
+
+async function startApp(){
+  await detectRole();
+
+  $("loginBox").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("myName").textContent=profile.name||"BUYZO User";
+  $("myRole").textContent=role==="admin"?"Administrator":"Customer Care Employee";
+
+  if(role==="admin"){
+    $("adminSection").classList.remove("hidden");
+    $("employeeSection").classList.add("hidden");
+    await updateAdminPresence();
+    adminHeartbeatTimer=setInterval(updateAdminPresence,15000);
+    await loadEmployees();
+  }else{
+    $("employeeSection").classList.remove("hidden");
+    $("adminSection").classList.add("hidden");
+    await loadAdminPresence();
+  }
+
+  refreshTimer=setInterval(async()=>{
+    if(activeCallId){
+      await checkCallStatus();
+      await syncCandidates();
+    }else{
+      await checkIncoming();
+      if(role==="admin")await loadEmployees();
+      else await loadAdminPresence();
+    }
+  },3000);
+
+  await checkIncoming();
+}
+
+async function updateAdminPresence(){
+  if(role!=="admin"||!auth.currentUser)return;
+
+  try{
+    await api("/api/admin/customer-care/calls/presence",{method:"POST",body:"{}"});
+  }catch(error){
+    console.warn("Admin presence:",error.message);
+  }
+}
+
+async function loadEmployees(){
+  if(role!=="admin")return;
+
+  try{
+    const data=await api("/api/admin/customer-care/calls/presence");
+    const employees=Array.isArray(data.employees)?data.employees:[];
+
+    if(!employees.length){
+      $("employeeList").textContent="No employees found.";
+      return;
+    }
+
+    $("employeeList").innerHTML=employees.map(employee=>{
+      const online=employee.availability==="online"&&employee.active;
+      return `
+        <div class="employee">
+          <div class="employee-top">
+            <div>
+              <div class="employee-name">${escapeHTML(employee.name||"Employee")}</div>
+              <div class="muted">Customer Care</div>
+            </div>
+            <span class="pill ${online?"online":""}">${online?"Online":"Offline"}</span>
+          </div>
+          <button class="${online?"primary":"secondary"} full"
+            data-call-employee="${escapeHTML(employee.uid)}"
+            ${online?"":"disabled"}>Call Employee</button>
+        </div>`;
+    }).join("");
+  }catch(error){
+    $("employeeList").textContent=error.message;
+  }
+}
+
+$("employeeList").addEventListener("click",async event=>{
+  const button=event.target.closest("[data-call-employee]");
+  if(!button||button.disabled)return;
+
+  await startOutgoingCall(button.dataset.callEmployee);
+});
+
+async function loadAdminPresence(){
+  try{
+    const data=await api("/api/customer-care/calls/admin-presence");
+    const online=data.admin?.availability==="online";
+
+    $("adminPresence").textContent=online?"Online":"Offline";
+    $("adminPresence").className="pill "+(online?"online":"");
+    $("callAdminBtn").disabled=!online||!!activeCallId;
+  }catch(error){
+    $("adminPresence").textContent="Unavailable";
+    $("callAdminBtn").disabled=true;
+  }
+}
+
+$("callAdminBtn").addEventListener("click",()=>startOutgoingCall("admin"));
+
+async function createPeer(){
+  peer=new RTCPeerConnection(RTC_CONFIG);
+  remoteDescriptionSet=false;
+  pendingCandidates=[];
+  candidateIds=new Set();
+
+  peer.onicecandidate=async event=>{
+    if(!event.candidate||!activeCallId)return;
+    try{
+      await api(endpoint("/"+encodeURIComponent(activeCallId)+"/candidates"),{
+        method:"POST",
+        body:JSON.stringify({candidate:event.candidate.toJSON()})
+      });
+    }catch(error){
+      console.warn("ICE send failed:",error.message);
+    }
+  };
+
+  peer.ontrack=event=>{
+    const audio=$("remoteAudio");
+    audio.srcObject=event.streams[0];
+    audio.play().catch(()=>{});
+  };
+
+  peer.onconnectionstatechange=()=>{
+    if(!peer)return;
+    if(peer.connectionState==="connected"){
+      setCallState("Connected · Audio call active");
+    }else if(peer.connectionState==="failed"){
+      setCallState("Connection failed. Network may not support direct connection.");
+    }else if(peer.connectionState==="disconnected"){
+      setCallState("Connection interrupted...");
+    }
+  };
+
+  localStream=await navigator.mediaDevices.getUserMedia({
+    audio:{
+      echoCancellation:true,
+      noiseSuppression:true,
+      autoGainControl:true
+    },
+    video:false
+  });
+
+  localStream.getTracks().forEach(track=>peer.addTrack(track,localStream));
+}
+
+async function startOutgoingCall(receiverUid){
+  if(makingCall||activeCallId)return;
+
+  makingCall=true;
+  showMessage("");
+
+  try{
+    if(!navigator.mediaDevices?.getUserMedia){
+      throw new Error("Microphone calling requires HTTPS and browser permission.");
+    }
+
+    $("callPanel").classList.remove("hidden");
+    $("callName").textContent=role==="admin"?"Employee":"Linked Admin";
+    $("callHeading").textContent="Calling...";
+    $("incomingActions").classList.add("hidden");
+    $("activeActions").classList.remove("hidden");
+    setCallState("Requesting microphone permission...");
+
+    await createPeer();
+
+    const offer=await peer.createOffer();
+    await peer.setLocalDescription(offer);
+
+    const path=role==="admin"
+      ?"/api/admin/customer-care/calls/"+encodeURIComponent(receiverUid)
+      :"/api/customer-care/calls";
+
+    const data=await api(path,{
+      method:"POST",
+      body:JSON.stringify({offer:peer.localDescription})
+    });
+
+    activeCallId=data.callId;
+    activeCallRole=role;
+    callFinished=false;
+
+    $("callHeading").textContent="Outgoing Call";
+    setCallState("Ringing... Waiting for answer");
+    startCallPolling();
+  }catch(error){
+    showMessage(error.message,"error");
+    await cleanupCall(false);
+  }finally{
+    makingCall=false;
+  }
+}
+
+async function checkIncoming(){
+  if(activeCallId||makingCall||currentIncoming)return;
+
+  try{
+    const data=await api(endpoint("/incoming"));
+    const calls=Array.isArray(data.calls)?data.calls:[];
+
+    if(!calls.length)return;
+
+    const incoming=calls[0];
+    if(incoming.callId===seenIncoming)return;
+
+    seenIncoming=incoming.callId;
+    currentIncoming=incoming;
+
+    $("callPanel").classList.remove("hidden");
+    $("callHeading").textContent="Incoming Audio Call";
+    $("callName").textContent=incoming.callerRole==="admin"
+      ?"BUYZO Admin":"Customer Care Employee";
+    $("incomingActions").classList.remove("hidden");
+    $("activeActions").classList.add("hidden");
+    setCallState("Incoming call · Answer or Reject");
+
+    playAlert();
+  }catch(error){
+    console.warn("Incoming call check:",error.message);
+  }
+}
+
+$("answerBtn").addEventListener("click",answerIncoming);
+$("rejectBtn").addEventListener("click",()=>closeIncoming("reject"));
+
+async function answerIncoming(){
+  if(!currentIncoming||makingCall)return;
+  makingCall=true;
+
+  try{
+    const incoming=currentIncoming;
+    activeCallId=incoming.callId;
+    activeCallRole=role;
+    callFinished=false;
+
+    await createPeer();
+
+    await peer.setRemoteDescription(new RTCSessionDescription(incoming.offer));
+    remoteDescriptionSet=true;
+    await flushPendingCandidates();
+
+    const answer=await peer.createAnswer();
+    await peer.setLocalDescription(answer);
+
+    await api(endpoint("/"+encodeURIComponent(activeCallId)+"/accept"),{
+      method:"POST",
+      body:JSON.stringify({answer:peer.localDescription})
+    });
+
+    currentIncoming=null;
+    $("incomingActions").classList.add("hidden");
+    $("activeActions").classList.remove("hidden");
+    $("callHeading").textContent="Audio Call";
+    setCallState("Call accepted · Connecting...");
+    startCallPolling();
+  }catch(error){
+    showMessage("Could not answer: "+error.message,"error");
+    await cleanupCall(true);
+  }finally{
+    makingCall=false;
+  }
+}
+
+async function closeIncoming(action){
+  if(!currentIncoming)return;
+
+  try{
+    await api(endpoint("/"+encodeURIComponent(currentIncoming.callId)+"/close"),{
+      method:"POST",
+      body:JSON.stringify({action})
+    });
+  }catch(error){}
+
+  seenIncoming=currentIncoming.callId;
+  currentIncoming=null;
+  $("callPanel").classList.add("hidden");
+  setCallState("Call "+(action==="reject"?"rejected":"closed"));
+}
+
+function startCallPolling(){
+  stopCallPolling();
+  callTimer=setInterval(checkCallStatus,1800);
+  candidateTimer=setInterval(syncCandidates,1800);
+}
+
+function stopCallPolling(){
+  if(callTimer)clearInterval(callTimer);
+  if(candidateTimer)clearInterval(candidateTimer);
+  callTimer=null;
+  candidateTimer=null;
+}
+
+async function checkCallStatus(){
+  if(!activeCallId)return;
+
+  try{
+    const data=await api(endpoint("/"+encodeURIComponent(activeCallId)));
+
+    if(data.status==="accepted"&&data.answer&&peer&&
+       !remoteDescriptionSet&&activeCallRole===role){
+      // The caller receives the remote answer.
+      if(peer.signalingState==="have-local-offer"){
+        await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
+        remoteDescriptionSet=true;
+        await flushPendingCandidates();
+        setCallState("Accepted · Connecting audio...");
+      }
+    }
+
+    if(["ended","rejected","missed"].includes(data.status)){
+      setCallState(
+        data.status==="missed"?"Missed call":
+        data.status==="rejected"?"Call rejected":"Call ended"
+      );
+      await cleanupCall(false);
+    }
+  }catch(error){
+    console.warn("Call status:",error.message);
+  }
+}
+
+async function syncCandidates(){
+  if(!activeCallId||!peer)return;
+
+  try{
+    const data=await api(endpoint("/"+encodeURIComponent(activeCallId)+"/candidates"));
+
+    for(const item of data.candidates||[]){
+      if(candidateIds.has(item.id))continue;
+      candidateIds.add(item.id);
+
+      const candidate=new RTCIceCandidate(item.candidate);
+
+      if(remoteDescriptionSet){
+        await peer.addIceCandidate(candidate).catch(()=>{});
+      }else{
+        pendingCandidates.push(candidate);
+      }
+    }
+  }catch(error){
+    console.warn("ICE sync:",error.message);
+  }
+}
+
+async function flushPendingCandidates(){
+  if(!peer||!remoteDescriptionSet)return;
+
+  const pending=pendingCandidates.splice(0);
+  for(const candidate of pending){
+    await peer.addIceCandidate(candidate).catch(()=>{});
+  }
+}
+
+$("muteBtn").addEventListener("click",()=>{
+  if(!localStream)return;
+
+  muted=!muted;
+  localStream.getAudioTracks().forEach(track=>track.enabled=!muted);
+  $("muteBtn").textContent=muted?"Unmute":"Mute";
+});
+
+$("endBtn").addEventListener("click",async()=>{
+  if(activeCallId){
+    try{
+      await api(endpoint("/"+encodeURIComponent(activeCallId)+"/close"),{
+        method:"POST",
+        body:JSON.stringify({action:"end"})
+      });
+    }catch(error){}
+  }
+  await cleanupCall(false);
+});
+
+async function cleanupCall(hide=true){
+  stopCallPolling();
+
+  if(peer){
+    peer.onicecandidate=null;
+    peer.ontrack=null;
+    peer.close();
+    peer=null;
+  }
+
+  if(localStream){
+    localStream.getTracks().forEach(track=>track.stop());
+    localStream=null;
+  }
+
+  $("remoteAudio").srcObject=null;
+  activeCallId="";
+  activeCallRole="";
+  currentIncoming=null;
+  remoteDescriptionSet=false;
+  pendingCandidates=[];
+  candidateIds.clear();
+  muted=false;
+  $("muteBtn").textContent="Mute";
+  $("incomingActions").classList.add("hidden");
+  $("activeActions").classList.add("hidden");
+
+  if(hide){
+    $("callPanel").classList.add("hidden");
+  }else{
+    $("callPanel").classList.add("hidden");
+  }
+
+  if(role==="admin")await loadEmployees();
+  else await loadAdminPresence();
+}
+
+async function stopAdminPresence(){
+  if(role!=="admin"||!auth.currentUser)return;
+
+  try{
+    await api("/api/admin/customer-care/calls/presence/offline",{
+      method:"POST",
+      body:"{}"
+    });
+  }catch(error){}
+}
+
+async function logout(){
+  if(activeCallId){
+    try{
+      await api(endpoint("/"+encodeURIComponent(activeCallId)+"/close"),{
+        method:"POST",
+        body:JSON.stringify({action:"end"})
+      });
+    }catch(error){}
+  }
+
+  await stopAdminPresence();
+  stopAll();
+
+  await signOut(auth);
+}
+
+function stopAll(){
+  if(refreshTimer)clearInterval(refreshTimer);
+  if(adminHeartbeatTimer)clearInterval(adminHeartbeatTimer);
+
+  refreshTimer=null;
+  adminHeartbeatTimer=null;
+
+  stopCallPolling();
+
+  if(peer)peer.close();
+  if(localStream)localStream.getTracks().forEach(track=>track.stop());
+
+  peer=null;
+  localStream=null;
+  activeCallId="";
+  currentIncoming=null;
+}
+
+$("logoutBtn").addEventListener("click",logout);
+
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  $("loginBtn").disabled=true;
+  $("loginBtn").textContent="Signing in...";
+  $("loginMessage").textContent="";
+
+  try{
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
+  }catch(error){
+    $("loginMessage").textContent=error.message;
+  }finally{
+    $("loginBtn").disabled=false;
+    $("loginBtn").textContent="Login";
+  }
+});
+
+onAuthStateChanged(auth,async user=>{
+  if(!user){
+    stopAll();
+    role="";
+    profile=null;
+    $("app").classList.add("hidden");
+    $("loginBox").classList.remove("hidden");
+    return;
+  }
+
+  try{
+    await startApp();
+  }catch(error){
+    $("loginMessage").textContent=error.message;
+    stopAll();
+    await signOut(auth).catch(()=>{});
+  }
+});
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&auth.currentUser){
+    if(role==="admin")updateAdminPresence();
+    checkIncoming();
+  }
+});
+
+window.addEventListener("beforeunload",()=>{
+  stopAll();
+});
+</script>
+</body>
+</html>

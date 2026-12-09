@@ -5,8 +5,10 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
+
 const registerCustomerCareTaskRoutes = require("./customer-care-tasks");
 const registerCustomerCareChatRoutes = require("./customer-care-chat");
+const registerCustomerCareCallRoutes = require("./customer-care-calls");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -48,7 +50,6 @@ app.use("/api", rateLimit({
   skip(req) {
     const path = req.path;
 
-    // Frequent read-only polling requests
     if (
       req.method === "GET" &&
       (
@@ -62,7 +63,6 @@ app.use("/api", rateLimit({
       return true;
     }
 
-    // Employee heartbeat runs automatically
     if (
       req.method === "POST" &&
       path === "/customer-care/heartbeat"
@@ -78,6 +78,8 @@ app.use("/api", rateLimit({
     message: "Too many requests. Please try again later."
   }
 }));
+
+/* ---------------- FIREBASE ---------------- */
 
 try {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
@@ -152,6 +154,8 @@ function getStaffOnlineStatus(data) {
 
   return lastSeen > 0 && Date.now() - lastSeen <= 90000;
 }
+
+/* ---------------- HEALTH ---------------- */
 
 app.get("/health", (req, res) => {
   res.json({
@@ -262,6 +266,17 @@ registerCustomerCareTaskRoutes({
 /* ---------------- CUSTOMER CARE PRIVATE CHAT ROUTES ---------------- */
 
 registerCustomerCareChatRoutes({
+  app,
+  db,
+  admin,
+  authenticate,
+  requireAdmin,
+  requireCustomerCareStaff
+});
+
+/* ---------------- CUSTOMER CARE AUDIO CALL ROUTES ---------------- */
+
+registerCustomerCareCallRoutes({
   app,
   db,
   admin,
@@ -489,6 +504,8 @@ app.patch(
     }
   }
 );
+
+/* ---------------- CUSTOMER CARE ME ---------------- */
 
 app.get(
   "/api/customer-care/me",
@@ -1234,6 +1251,7 @@ app.get(
         customerCareReviews: "ready",
         customerCareTaskAssignment: "ready",
         customerCarePrivateChat: "ready",
+        customerCareAudioCalls: "ready",
         automationFramework: "ready",
         supplierIntegrations: "awaiting_authorized_api",
         paymentIntegration: cashfreeConfigured()

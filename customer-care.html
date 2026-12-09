@@ -81,6 +81,11 @@ input[type=range]{padding:0;height:38px;accent-color:#20cf82;cursor:grab}
 .chat-compose textarea{flex:1;min-width:0;min-height:44px;height:44px;resize:vertical;padding:11px;font-size:13px}
 .chat-compose button{width:78px;margin:0;padding:10px;background:#f5c400;color:#111}
 #employeeChatStatus{font-size:11px;color:#9ca9bd;padding:0 12px 10px;overflow-wrap:anywhere}
+
+/* EMPLOYEE AUDIO CALL */
+.employee-call-frame{margin:20px 0;background:#151f30;border:1px solid #35445c;border-radius:15px;overflow:hidden}
+.employee-call-frame h3{padding:15px;margin:0;background:#1b2a40;color:#f5c400}
+.employee-call-frame iframe{display:block;width:100%;height:850px;border:0;background:#0b1220}
 @media(max-width:380px){body{padding:12px}.card{padding:17px}.task-actions{flex-direction:column;gap:0}}
 </style>
 </head>
@@ -140,6 +145,11 @@ input[type=range]{padding:0;height:38px;accent-color:#20cf82;cursor:grab}
 <textarea id="employeeChatInput" maxlength="2000" placeholder="Write a message to Admin..." required></textarea>
 <button id="employeeChatSend" type="submit">Send</button>
 </form>
+</section>
+
+<section class="employee-call-frame">
+<h3>📞 ADMIN AUDIO CALL</h3>
+<iframe id="employeeCallFrame" title="BUYZO Admin Audio Calling" src="about:blank" allow="microphone; autoplay"></iframe>
 </section>
 
 <div class="section-label">MY TASK INBOX</div>
@@ -246,6 +256,13 @@ updatePresenceUI(currentStaff.availability==="online");
 $("loginSection").classList.add("hidden");
 $("dashboard").classList.remove("hidden");
 startChatPolling();
+
+const callFrame=$("employeeCallFrame");
+if(callFrame&&!callFrame.dataset.loaded){
+callFrame.src="./customer-care-call.html";
+callFrame.dataset.loaded="true";
+}
+
 if(currentStaff.availability==="online"){
 startHeartbeat();
 startTaskPolling();
